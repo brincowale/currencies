@@ -5,10 +5,6 @@
     <string name="category_settings">常规设置</string>
     <string name="fee_title">兑换手续费</string>
     <string name="fee_summary">根据您的信用卡协议，您的银行可能对所有外汇交易收取费用。这个比例会被直接加上，这样能知道<i>最终</i>支付了多少钱。</string>
-    <string name="previewConversion_title">预览</string>
-    <string name="previewConversion_summary">在选择货币页面显示当前汇率。</string>
-    <string name="extendedKeypad_title">额外输入键</string>
-    <string name="extendedKeypad_summary">增加两个大额按键 <b>00</b>&nbsp;和&nbsp;<b>000</b>。</string>
     <string name="category_appearance">外观</string>
     <string name="system_default">系统默认</string>
     <string name="theme_title">设计</string>
@@ -51,10 +47,6 @@
     <string name="language_zh_TW">繁体中文</string>
     <!-- api -->
     <string name="category_api">汇率</string>
-    <string name="api_title">汇率源</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates API 密钥</string>
-    <string name="api_open_exchangerates_api_key_message">要使用此源，您必须创建个人 API 密钥。\n\n请访问 https://openexchangerates.org/signup/free 并创建一个免费账号。\n最后，只需在 Dashboard 中生成一个新的 App ID 并在此处输入即可：</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>请输入 API 密钥</i></string>
     <string name="api_about_title">关于 %s</string>
     <string name="api_refreshPeriod_title">更新周期</string>
     <!-- about -->

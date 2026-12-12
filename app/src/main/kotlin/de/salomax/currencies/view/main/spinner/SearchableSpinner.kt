@@ -83,16 +83,6 @@ class SearchableSpinner : AppCompatSpinner {
         adapter.setRates(rates)
     }
 
-    //  conversion preview
-    fun setCurrentRate(currentRate: Rate) {
-        // set in dialog
-        spinnerDialog.setCurrentRate(currentRate)
-    }
-    fun setCurrentSum(currentSum: Double) {
-        // set in dialog
-        spinnerDialog.setCurrentSum(currentSum)
-    }
-
     private fun findActivity(context: Context?): FragmentActivity? {
         return when (context) {
             is FragmentActivity -> context

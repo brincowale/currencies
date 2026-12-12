@@ -5,10 +5,6 @@
     <string name="category_settings">Algemene instellingen</string>
     <string name="fee_title">Buitenlandse transactiekosten</string>
     <string name="fee_summary">Afhankelijk van uw creditcard overeenkomst kan uw bank kosten in rekening brengen voor alle valuta transacties. Hier kunt u die kosten invullen. Deze worden bij de berekening opgeteld, zodat u weet hoeveel u <i>echt</i> betaalt.</string>
-    <string name="previewConversion_title">Conversie voorbeeld</string>
-    <string name="previewConversion_summary">Toon de huidige conversie voor elke koers in de valutakiezer.</string>
-    <string name="extendedKeypad_title">Uitgebreid toetsenbord</string>
-    <string name="extendedKeypad_summary">Voeg twee extra knoppen toe: <b>00</b>&nbsp;en&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Uiterlijk</string>
     <string name="system_default">Systeem standaard</string>
     <string name="theme_title">Thema</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">Chinees (traditioneel)</string>
     <!-- api -->
     <string name="category_api">Wisselkoersen</string>
-    <string name="api_title">Data-aanbieder</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates API sleutel</string>
-    <string name="api_open_exchangerates_api_key_message">Om deze bron te gebruiken moet u een persoonlijke API sleutel aanmaken.\n\nGa daarvoor naar https://openexchangerates.org/signup/free en maak een gratis account aan.\nMaak dan een nieuwe App ID aan in uw dashboard en voer deze hier in:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>API sleutel vereist</i></string>
     <string name="api_about_title">Over %s</string>
     <string name="api_refreshPeriod_title">Vernieuwingsperiode</string>
     <!-- about -->

@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="desc_toggle_currencies">Toggle les devises</string>
     <string name="info_date_latest">Taux du &lt;b&gt;%1$s&lt;/b&gt; via &lt;b&gt;%2$s&lt;/b&gt;</string>
-    <string name="info_date_historical">Taux historiques de &lt;b&gt;%1$s&lt;/b&gt; fourni par &lt;b&gt;%2$s&lt;/b&gt;</string>
     <string name="copied_to_clipboard">Copie de &lt;b&gt;%s&lt;/b&gt; au presse-papiers</string>
-    <string name="historical_rates_dialog_title">Taux historiques</string>
-    <string name="historical_rates_dialog_toggle">Utilisez les taux de change d\'une date précise. Désactiver, pour toujours prendre les plus récents.</string>
     <string name="error">Erreur : %s</string>
     <string name="error_generic">Problème inconnu.</string>
     <string name="error_http">Le serveur a répondu avec HTTP %d.</string>
@@ -13,13 +9,8 @@
     <string name="error_no_data">Impossible de se connecter au serveur.</string>
     <string name="error_empty_response">Le serveur ne dispose d\'aucune donnée pour cette requête.</string>
     <string name="error_api_error">Il y a eu une erreur d\'API. Veuillez réessayer plus tard.</string>
-    <string name="error_try_another_api">Cependant, il existe d\'autres fournisseurs de données parmi lesquels vous pouvez choisir dans les paramètres. Essayez-le !</string>
     <string name="error_no_api_key">Une clé API valide doit être définie pour pouvoir utiliser cette source.</string>
-    <string name="error_invalid_api_key">HTTP 401 – Veuillez vérifier votre clé API.</string>
-    <string name="error_unsupported_timeline">Les données de chronologie ne sont pas prises en charge avec cette API.</string>
     <string name="menu_settings">Réglages</string>
     <string name="menu_refresh">Rafraîchissement des taux</string>
-    <string name="menu_timeline">Historique des taux de change</string>
     <string name="tooltip_filter_starred">Afficher uniquement les devises étoilées.</string>
-    <string name="currency_dropdown_api_hint">Quelque chose manque? Différents fournisseurs de données proposent différentes devises. Allez dans les paramètres pour en essayer un autre ! 🤗</string>
 </resources>

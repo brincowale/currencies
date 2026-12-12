@@ -5,10 +5,6 @@
     <string name="category_settings">الاعدادات العامة</string>
     <string name="fee_title">رسوم المعاملات الخارجية</string>
     <string name="fee_summary">اعتمادًا على اتفاقية بطاقة الائتمان الخاصة بك ، قد يفرض البنك الذي تتعامل معه رسومًا على جميع معاملات الصرف الأجنبي. هنا يمكنك إدخال تلك الرسوم. ستتم إضافته أعلى الحساب ، حتى تعرف مقدار ما تدفعه <i> حقًا </i>.</string>
-    <string name="previewConversion_title">معاينة التحويل</string>
-    <string name="previewConversion_summary">اعرض التحويل الحالي لكل سعر في منتقي العملات.</string>
-    <string name="extendedKeypad_title">لوحة المفاتيح الممتدة</string>
-    <string name="extendedKeypad_summary">أضف زرين إضافيين: <b>00</b>&nbsp;و&nbsp;<b>000</b>.</string>
     <string name="category_appearance">المظهر</string>
     <string name="system_default">الإعداد التلقائي للنظام</string>
     <string name="theme_title">تصميم</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">الصينية (التقليدية)</string>
     <!-- api -->
     <string name="category_api">معدل التحويل</string>
-    <string name="api_title">مزود البيانات</string>
-    <string name="api_open_exchangerates_api_key_title">مفتاح Open Exchangerates API لأسعار الصرف</string>
-    <string name="api_open_exchangerates_api_key_message">لاستخدام هذا المصدر، عليك إنشاء مفتاح API الشخصي الخاص بك.\n\nللقيام بذلك، انتقل إلى https://openexchangerates.org/signup/free وقم بإنشاء حساب مجاني.\nوأخيرًا، ما عليك سوى إنشاء معرف تطبيق جديد داخل لوحة المعلومات الخاصة بك وإدخاله هنا:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>مطلوب مفتاح API </i></string>
     <string name="api_about_title">حول %s</string>
     <string name="api_refreshPeriod_title">فترة التحديث</string>
     <!-- about -->

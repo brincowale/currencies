@@ -9,7 +9,6 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import de.salomax.currencies.R
-import de.salomax.currencies.model.ApiProvider
 import de.salomax.currencies.repository.Database
 import de.salomax.currencies.repository.ExchangeRatesRepository
 import de.salomax.currencies.view.main.MainActivity
@@ -17,30 +16,21 @@ import de.salomax.currencies.view.preference.PreferenceActivity
 
 class PreferenceViewModel(private val app: Application) : AndroidViewModel(app) {
 
-    private var apiProvider: LiveData<ApiProvider> = Database(app).getApiProviderAsync()
-    private var openExchangeratesApiKey: LiveData<String?> = Database(app).getOpenExchangeRatesApiKeyAsync()
-    private var isPreviewConversionEnabled: LiveData<Boolean> = Database(app).isPreviewConversionEnabled()
+    private var exchangeRateApiKey: LiveData<String?> = Database(app).getExchangeRateApiKeyAsync()
 
-    fun setApiProvider(api: ApiProvider) {
-        // first put provider to db...
-        Database(app).setApiProvider(api)
-        // ...after that, fetch the new exchange rates
-        ExchangeRatesRepository(app).getExchangeRates()
-    }
-
-    fun getApiProvider(): LiveData<ApiProvider> {
-        return apiProvider
-    }
-
-    fun setOpenExchangeratesApiKey(id: String) {
+    fun setExchangeRateApiKey(id: String) {
         // first put id to db...
-        Database(app).setOpenExchangeRatesApiKey(id)
+        Database(app).setExchangeRateApiKey(id)
         // ...after that, fetch the new exchange rates
         ExchangeRatesRepository(app).getExchangeRates()
     }
 
-    fun getOpenExchangeratesApiKey(): LiveData<String?> {
-        return openExchangeratesApiKey
+    fun getExchangeRateApiKey(): LiveData<String?> {
+        return exchangeRateApiKey
+    }
+
+    fun getExchangeRateApiKeyValue(): String? {
+        return Database(app).getExchangeRateApiKey()
     }
 
     fun setTheme(theme: Int) {
@@ -126,17 +116,5 @@ class PreferenceViewModel(private val app: Application) : AndroidViewModel(app) 
         Database(app).setFeeEnabled(enabled)
     }
 
-
-    fun isPreviewConversionEnabled(): LiveData<Boolean> {
-        return isPreviewConversionEnabled
-    }
-
-    fun setPreviewConversionEnabled(enabled: Boolean) {
-        Database(app).setPreviewConversionEnabled(enabled)
-    }
-
-    fun setExtendedKeypadEnabled(enabled: Boolean) {
-        Database(app).setExtendedKeypadEnabled(enabled)
-    }
 
 }

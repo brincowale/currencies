@@ -18,7 +18,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="@string/api_open_exchangerates_api_key_message" />
+        tools:text="@string/api_exchangeRateApi_api_key_message" />
 
     <EditText
         android:id="@android:id/edit"

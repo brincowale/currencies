@@ -5,10 +5,6 @@
     <string name="category_settings">Üldised seadistused</string>
     <string name="fee_title">Valuutavahetuse teenustasu</string>
     <string name="fee_summary">Valuutavahetuse kontor või krediitkaardi teenusepakkuja võivad kasutada eri vääringute konverteerimisel teenustasusid, mida sa saad siinkohal lisada. Kasutame seda valuutakursside arvutamisel ja seega saa tead, kui palju sa <i>tegelikult</i> maksad.</string>
-    <string name="previewConversion_title">Konverteerimise eelvaade</string>
-    <string name="previewConversion_summary">Näita valuutavalijas iga vääringu kohta viimast vahetuskurssi.</string>
-    <string name="extendedKeypad_title">Laiendatud klahvistik</string>
-    <string name="extendedKeypad_summary">Lisa kaks täiendavat nuppu: <b>00</b>&nbsp;ja&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Välimus</string>
     <string name="system_default">Süsteemi välimus</string>
     <string name="theme_title">Kujundus</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">hiina keel (traditsiooniline)</string>
     <!-- api -->
     <string name="category_api">Vahetuskursid</string>
-    <string name="api_title">Andmeteenuse pakkuja</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates\'i liidestuse võti (API key)</string>
-    <string name="api_open_exchangerates_api_key_message">Selle andmeallika kasutamiseks pead looma oma isikluku liidestuse võtme (API key).\n\nSelleks palun ava https://openexchangerates.org/signup/free ja loo tasuta konto.\nLõpuks loo juhtpaneelilt uus klienditunnus (App ID) ja sisesta see siia:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>Liidestuse võti (API Key) on vajalik</i></string>
     <string name="api_about_title">Rakenduse teave: %s</string>
     <string name="api_refreshPeriod_title">Uuendamise välp</string>
     <!-- about -->

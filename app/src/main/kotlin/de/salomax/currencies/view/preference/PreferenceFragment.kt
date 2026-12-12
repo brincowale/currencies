@@ -57,22 +57,6 @@ class PreferenceFragment: PreferenceFragmentCompat() {
             feePreference?.text = it.toString()
         }
 
-        // conversion preview
-        findPreference<SwitchPreferenceCompat>(getString(R.string.previewConversion_key))?.apply {
-            setOnPreferenceChangeListener { _, newValue ->
-                viewModel.setPreviewConversionEnabled(newValue.toString().toBoolean())
-                true
-            }
-        }
-
-        // extended keypad
-        findPreference<SwitchPreferenceCompat>(getString(R.string.extendedKeypad_key))?.apply {
-            setOnPreferenceChangeListener { _, newValue ->
-                viewModel.setExtendedKeypadEnabled(newValue.toString().toBoolean())
-                true
-            }
-        }
-
         // -------------------------------------------------------------------------------------
 
         // theme
@@ -102,57 +86,29 @@ class PreferenceFragment: PreferenceFragmentCompat() {
 
         // -------------------------------------------------------------------------------------
 
-        // OpenExchangerates: API Key
-        val openExchangeratesApiKeyPreference = findPreference<EditTextPreference>(getString(R.string.api_open_exchangerates_id_key))
-        openExchangeratesApiKeyPreference?.apply {
+        // ExchangeRate-API: API Key
+        val exchangeRateApiKeyPreference = findPreference<EditTextPreference>(getString(R.string.api_exchangeRateApi_id_key))
+        exchangeRateApiKeyPreference?.apply {
             setOnPreferenceChangeListener { _, newValue ->
-                viewModel.setOpenExchangeratesApiKey(newValue.toString().trim())
+                viewModel.setExchangeRateApiKey(newValue.toString().trim())
                 true
             }
-            dialogMessage = getText(R.string.api_open_exchangerates_api_key_message)
+            dialogMessage = getText(R.string.api_exchangeRateApi_api_key_message)
         }
-        viewModel.getOpenExchangeratesApiKey().observe(this) { id ->
-            openExchangeratesApiKeyPreference?.summaryProvider = Preference.SummaryProvider<EditTextPreference> {
-                if (id.isNullOrBlank()) getText(R.string.api_open_exchangerates_api_key_missing)
+        viewModel.getExchangeRateApiKey().observe(this) { id ->
+            exchangeRateApiKeyPreference?.summaryProvider = Preference.SummaryProvider<EditTextPreference> {
+                if (id.isNullOrBlank()) getText(R.string.api_exchangeRateApi_api_key_missing)
                 else id
             }
         }
-        // api provider
-        findPreference<ProviderPickerPreference>(getString(R.string.api_key))?.apply {
-            // initialize values
-            val providers = ApiProvider.entries
-            entries = providers.map { it.getName() }.toTypedArray()         // names
-            entryValues = providers.map { it.id.toString() }.toTypedArray() // ids
-            // listen for changes
-            setOnPreferenceChangeListener { _, newValue ->
-                val provider = ApiProvider.fromId(newValue.toString().toIntOrNull() ?: -1)
-                // persist new provider
-                viewModel.setApiProvider(provider)
-                // update visibility of api key input
-                openExchangeratesApiKeyPreference?.isVisible = provider == ApiProvider.OPEN_EXCHANGERATES
-                true
-            }
-            // set default, if empty (empty means, there was no mapping for the stored value)
-            if (entry == null) {
-                val defaultProvider = ApiProvider.fromId(-1)
-                viewModel.setApiProvider(defaultProvider)
-                value = defaultProvider.id.toString()
-            }
-            // set initial visibility of api key input
-            openExchangeratesApiKeyPreference?.isVisible =
-                ApiProvider.fromId(value.toIntOrNull() ?: -1) == ApiProvider.OPEN_EXCHANGERATES
+        // api provider info
+        val provider = ApiProvider.EXCHANGERATE_API
+        findPreference<LongSummaryPreference>(getString(R.string.key_apiProvider))?.apply {
+            title = resources.getString(R.string.api_about_title, provider.getName())
+            summary = provider.getDescriptionLong(requireContext())
         }
-        // change text according to selected api
-        viewModel.getApiProvider().observe(this) {
-            findPreference<LongSummaryPreference>(getString(R.string.key_apiProvider))?.apply {
-                title =
-                    resources.getString(R.string.api_about_title, it.getName())
-                summary =
-                    it.getDescriptionLong(context)
-            }
-            findPreference<LongSummaryPreference>(getString(R.string.key_refreshPeriod))?.summary =
-                it.getDescriptionUpdateInterval(requireContext())
-        }
+        findPreference<LongSummaryPreference>(getString(R.string.key_refreshPeriod))?.summary =
+            provider.getDescriptionUpdateInterval(requireContext())
 
         // -------------------------------------------------------------------------------------
 

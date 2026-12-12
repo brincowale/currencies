@@ -25,7 +25,9 @@ class SharedPreferenceExchangeRatesLiveData(private val sharedPrefs: SharedPrefe
                     .sortedBy { it.key }
                     .mapNotNull { Currency.fromString(it.key!!)?.let { currency -> Rate(currency, (it.value as Float)) } }
                     .toList(),
-                sharedPrefs.getInt("_provider", -1).let { ApiProvider.fromId(it) }
+                sharedPrefs.getInt("_provider", -1).let { ApiProvider.fromId(it) },
+                sharedPrefs.getLong("_nextUpdate", -1).takeIf { it != -1L },
+                sharedPrefs.getLong("_lastUpdate", -1).takeIf { it != -1L }
             )
     }
 

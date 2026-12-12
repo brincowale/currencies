@@ -5,10 +5,6 @@
     <string name="category_settings">Ustawienia ogólne</string>
     <string name="fee_title">Opłata za transakcję zagraniczną</string>
     <string name="fee_summary">W zależności od umowy dotyczącej Twojej karty kredytowej, Twój bank może pobrać dodatkową opłatę za wszelkie transakcje zagraniczne. Tutaj możesz podać jej wysokość. Zostanie ona dodana do sumy do zapłaty, dzięki czemu będziesz wiedzieć ile <i>rzeczywiście</i> zapłacisz.</string>
-    <string name="previewConversion_title">Podgląd konwersji</string>
-    <string name="previewConversion_summary">Pokaż obecny kurs w ekranie wyboru waluty.</string>
-    <string name="extendedKeypad_title">Rozszerzona klawiatura</string>
-    <string name="extendedKeypad_summary">Dodaj dwa dodatkowe przyciski: <b>00</b>&nbsp;i&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Ekran</string>
     <string name="system_default">Ustawienie domyślne systemu</string>
     <string name="theme_title">Motyw</string>
@@ -49,7 +45,6 @@
     <string name="language_zh_TW">Chiński (tradycyjny)</string>
     <!-- api -->
     <string name="category_api">Kursy walut</string>
-    <string name="api_title">Dostawca danych</string>
     <string name="api_about_title">O %s</string>
     <string name="api_refreshPeriod_title">Okres odświeżenia</string>
     <!-- about -->

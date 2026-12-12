@@ -2,22 +2,18 @@ package de.salomax.currencies.view.main
 
 import android.annotation.SuppressLint
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.icu.util.Calendar
-import android.icu.util.TimeZone
 import android.os.Bundle
-import android.view.ContextMenu
+import android.text.format.DateFormat
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.AdapterView
-import android.widget.DatePicker
-import android.widget.ImageView
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -34,42 +30,49 @@ import androidx.window.layout.WindowInfoTracker
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.switchmaterial.SwitchMaterial
 import de.salomax.currencies.R
+import de.salomax.currencies.model.Currency
 import de.salomax.currencies.model.Rate
 import de.salomax.currencies.util.getDecimalSeparator
 import de.salomax.currencies.util.getLocale
 import de.salomax.currencies.util.toHumanReadableNumber
-import de.salomax.currencies.util.toNumber
 import de.salomax.currencies.view.BaseActivity
 import de.salomax.currencies.view.main.spinner.SearchableSpinner
 import de.salomax.currencies.view.preference.PreferenceActivity
-import de.salomax.currencies.view.timeline.TimelineActivity
+import de.salomax.currencies.viewmodel.main.CurrencyConversion
 import de.salomax.currencies.viewmodel.main.MainViewModel
-import de.salomax.currencies.viewmodel.preference.PreferenceViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Date
 
 class MainActivity : BaseActivity() {
 
     private lateinit var viewModel: MainViewModel
-    private lateinit var preferenceModel: PreferenceViewModel
 
     private lateinit var refreshIndicator: LinearProgressIndicator
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private var menuItemRefresh: MenuItem? = null
 
     private lateinit var tvCalculations: TextView
-    private lateinit var tvFrom: TextView
-    private lateinit var tvTo: TextView
-    private lateinit var spinnerFrom: SearchableSpinner
-    private lateinit var spinnerTo: SearchableSpinner
+    private lateinit var rowsContainer: LinearLayout
     private lateinit var tvInfoConversion: TextView
     private lateinit var tvInfoDate: TextView
     private lateinit var tvFee: TextView
+    private var errorSnackbar: Snackbar? = null
+
+    private val currencyRows = mutableListOf<CurrencyRow>()
+    private var latestConversions: Map<Currency, CurrencyConversion> = emptyMap()
+
+    private data class CurrencyRow(
+        val root: View,
+        val spinner: SearchableSpinner,
+        val text: TextView,
+        var index: Int,
+        var currency: Currency? = null
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,16 +83,12 @@ class MainActivity : BaseActivity() {
 
         // model
         this.viewModel = ViewModelProvider(this)[MainViewModel::class.java]
-        this.preferenceModel = ViewModelProvider(this)[PreferenceViewModel::class.java]
 
         // views
         this.refreshIndicator = findViewById(R.id.refreshIndicator)
         this.swipeRefresh = findViewById(R.id.swipeRefresh)
         this.tvCalculations = findViewById(R.id.textCalculations)
-        this.tvFrom = findViewById(R.id.textFrom)
-        this.tvTo = findViewById(R.id.textTo)
-        this.spinnerFrom = findViewById(R.id.spinnerFrom)
-        this.spinnerTo = findViewById(R.id.spinnerTo)
+        this.rowsContainer = findViewById(R.id.rowsContainer)
         this.tvInfoConversion = findViewById(R.id.textInfoConversion)
         this.tvInfoDate = findViewById(R.id.textInfoDate)
         this.tvFee = findViewById(R.id.textFee)
@@ -124,166 +123,19 @@ class MainActivity : BaseActivity() {
                 viewModel.forceUpdateExchangeRate()
                 true
             }
-            R.id.timeline -> {
-                val from = viewModel.getBaseCurrency().value
-                val to = viewModel.getDestinationCurrency().value
-                if (from != null && to != null) {
-                    startActivity(
-                        Intent(Intent(this, TimelineActivity().javaClass)).apply {
-                            putExtra("ARG_FROM", from)
-                            putExtra("ARG_TO", to)
-                        }
-                    )
-                    true
-                } else {
-                    false
-                }
-            }
-            R.id.date_picker -> {
-                // allow historical rates back until 2010-01-01, as every API at least provides a subset of rates since then
-                val startDate = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-                    .apply { this.set(2010, Calendar.JANUARY, 1) }
-                    .timeInMillis
-
-                // load all the views
-                val layout = layoutInflater.inflate(R.layout.main_dialog_historical_rates, null)
-                val toggle: SwitchMaterial = layout.findViewById(R.id.toggle)
-                val datePicker: DatePicker = layout.findViewById(R.id.date_picker)
-                val border: View = layout.findViewById(R.id.border)
-
-                val historicalDate = viewModel.getHistoricalDate()
-
-                // enables/disables the date picker and the border on top of it
-                fun showDatePicker(show: Boolean) {
-                    datePicker.visibility = if (show) View.VISIBLE else View.GONE
-                    border.visibility = if (show) View.VISIBLE else View.GONE
-                }
-                // initial dialog state
-                showDatePicker(historicalDate != null)
-                // configure the date picker
-                datePicker.apply {
-                    minDate = startDate
-                    maxDate = Calendar.getInstance().timeInMillis
-                    firstDayOfWeek = Calendar.getInstance().firstDayOfWeek
-                    historicalDate?.let {
-                        updateDate(it.year, it.monthValue - 1, it.dayOfMonth)
-                    }
-                }
-                // configure the toggle button
-                toggle.apply {
-                    setOnCheckedChangeListener { _, enabled -> showDatePicker(enabled) }
-                    isChecked = historicalDate != null
-                }
-                // finally, build the dialog and show it
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.historical_rates_dialog_title)
-                    .setView(layout)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        viewModel.setHistoricalDate(
-                            // use historical
-                            if (toggle.isChecked) LocalDate.of(
-                                datePicker.year,
-                                datePicker.month + 1,
-                                datePicker.dayOfMonth
-                            )
-                            // use current
-                            else null
-                        )
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .create()
-                    .show()
-                true
-            }
             else -> super.onOptionsItemSelected(item)
         }
     }
 
-    override fun onCreateContextMenu(menu: ContextMenu, v: View, menuInfo: ContextMenu.ContextMenuInfo?) {
-        super.onCreateContextMenu(menu, v, menuInfo)
-        when (v.id) {
-            R.id.textFrom -> {
-                // copy
-                menu.add(0, 0, 0, android.R.string.copy)
-                // paste
-                val paste = menu.add(0, 1, 0, android.R.string.paste)
-                // only show "paste" when applicable
-                val clipboard: ClipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val clipboardContent = clipboard.primaryClip?.getItemAt(0)?.text?.toNumber()
-                paste.isVisible = (clipboard.hasPrimaryClip()
-                        && clipboard.primaryClipDescription?.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) == true
-                        &&  clipboardContent != null)
-            }
-            R.id.textTo -> {
-                menu.add(0, 2, 0, android.R.string.copy)
-            }
-        }
-    }
-
-    override fun onContextItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            0 -> { // copy "from"
-                val copyText = findViewById<TextView>(R.id.textFrom).text
-                copyToClipboard(copyText.toString())
-            }
-            1 -> { // paste "from"
-                val clipboard: ClipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                // no need to check if clipboard is filled -> menu item only shown when it is
-                clipboard.primaryClip?.getItemAt(0)?.text?.toNumber()?.let {
-                    viewModel.paste(it)
-                }
-            }
-            2 -> { // copy "to"
-                val copyText = findViewById<TextView>(R.id.textTo).text
-                copyToClipboard(copyText.toString())
-            }
-        }
-        return true
-    }
-
     private fun setListeners() {
         // long click on delete
-        arrayOf<View>(findViewById(R.id.keypad), findViewById(R.id.keypad_extended)).forEach {
-            it.findViewById<AppCompatImageButton>(R.id.btn_delete).setOnLongClickListener {
+        findViewById<View>(R.id.keypad).findViewById<AppCompatImageButton>(R.id.btn_delete)
+            .setOnLongClickListener {
                 viewModel.clear()
                 true
             }
-        }
-
-        // long click on input "from"
-        registerForContextMenu(findViewById<LinearLayout>(R.id.textFrom))
-        // long click on input "to"
-        registerForContextMenu(findViewById<LinearLayout>(R.id.textTo))
-
-        // spinners: listen for changes
-        spinnerFrom.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-            override fun onItemSelected(
-                parent: AdapterView<*>?,
-                view: View?,
-                position: Int,
-                id: Long
-            ) {
-                if (position != -1 && parent?.adapter?.isEmpty != true) {
-                    val rate = parent?.adapter?.getItem(position) as Rate?
-                    rate?.let { viewModel.setBaseCurrency(it.currency) }
-                }
-            }
-        }
-        spinnerTo.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-            override fun onItemSelected(
-                parent: AdapterView<*>?,
-                view: View?,
-                position: Int,
-                id: Long
-            ) {
-                if (position != -1 && parent?.adapter?.isEmpty != true) {
-                    val rate = parent?.adapter?.getItem(position) as Rate?
-                    rate?.let { viewModel.setDestinationCurrency(it.currency) }
-                }
-            }
-        }
+        // decimal button: use correct char for the current locale
+        findViewById<TextView>(R.id.btn_decimal).text = getDecimalSeparator(this)
 
         // swipe to refresh
         swipeRefresh.setOnRefreshListener {
@@ -291,6 +143,24 @@ class MainActivity : BaseActivity() {
             viewModel.forceUpdateExchangeRate()
             swipeRefresh.isRefreshing = false
         }
+    }
+
+    private fun showApiKeyDialog() {
+        val layout = layoutInflater.inflate(R.layout.preference_dialog_api_key, null)
+        layout.findViewById<TextView>(android.R.id.message).text =
+            getString(R.string.api_exchangeRateApi_api_key_message)
+        val input = layout.findViewById<EditText>(android.R.id.edit)
+        input.setText(viewModel.getExchangeRateApiKey().orEmpty())
+        input.setSelection(input.text.length)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.api_exchangeRateApi_api_key_title)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                viewModel.setExchangeRateApiKey(input.text.toString().trim())
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun copyToClipboard(copyText: String) {
@@ -320,9 +190,17 @@ class MainActivity : BaseActivity() {
             // date
             it?.let { it ->
                 val date = it.date
-                val dateString = date
-                    ?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(getLocale(this)))
-                    ?.replace("\u200F", "") // remove rtl-mark (fixes broken arab date)
+                val dateString =
+                    if (it.lastUpdate != null) {
+                        // use the phone's time zone and time format (12/24h)
+                        val millis = it.lastUpdate * 1000
+                        val datePart = DateFormat.getDateFormat(this).format(Date(millis))
+                        val timePart = DateFormat.getTimeFormat(this).format(Date(millis))
+                        "$datePart, $timePart".replace("\u200F", "")
+                    } else
+                        date
+                            ?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(getLocale(this)))
+                            ?.replace("\u200F", "") // remove rtl-mark (fixes broken arab date)
                 val providerString = it.provider?.getName()
 
                 // show rate age and rate source
@@ -330,10 +208,7 @@ class MainActivity : BaseActivity() {
                     if (dateString != null && providerString != null)
                         HtmlCompat.fromHtml(
                             getString(
-                                if (viewModel.getHistoricalDate() != null)
-                                    R.string.info_date_historical
-                                else
-                                    R.string.info_date_latest,
+                                R.string.info_date_latest,
                                 dateString,
                                 providerString
                             ),
@@ -342,42 +217,46 @@ class MainActivity : BaseActivity() {
                     else
                         null
 
-                // paint text in red in case the data is old (at least 3 days) or historical rates are enabled
+                // paint text in red in case the data is old (at least 3 days)
                 listOf(tvInfoDate, tvInfoConversion).forEach { tv ->
                     tv.setTextColor(
-                        if (date?.isBefore(
-                                LocalDate.now().minusDays(3)
-                            ) == true || viewModel.getHistoricalDate() != null
-                        )
+                        if (date?.isBefore(LocalDate.now().minusDays(3)) == true)
                             MaterialColors.getColor(this, R.attr.colorError, null)
                         else
                             getTextColorSecondary()
                     )
                 }
-
-                // show little icon to indicate when historical rates are used
-                findViewById<ImageView>(R.id.iconHistorical).visibility =
-                    if (viewModel.getHistoricalDate() != null)
-                        View.VISIBLE
-                    else
-                        View.GONE
             }
             // rates
-            spinnerFrom.setRates(it?.rates)
-            spinnerTo.setRates(it?.rates)
+            currencyRows.forEach { row -> row.spinner.setRates(it?.rates) }
         }
 
         // something bad happened
-        viewModel.getError().observe(this) {
-            // error
-            it?.let {
-                Snackbar.make(this, findViewById(R.id.snackbar_top_position), HtmlCompat.fromHtml(it, HtmlCompat.FROM_HTML_MODE_LEGACY), Snackbar.LENGTH_INDEFINITE) // show for 5s
-                    .setBackgroundTint(MaterialColors.getColor(this, R.attr.colorError, null))
-                    .setTextColor(MaterialColors.getColor(this, R.attr.colorOnError, null))
-                    .setActionTextColor(MaterialColors.getColor(this, R.attr.colorOnError, null))
-                    .setAction(android.R.string.ok) { /* onClick dismisses, by default */ }
-                    .setTextMaxLines(20)
-                    .show()
+        viewModel.getError().observe(this) { message ->
+            errorSnackbar?.dismiss()
+            errorSnackbar = null
+            message?.let {
+                val snackbar = Snackbar.make(
+                    this,
+                    findViewById(R.id.snackbar_top_position),
+                    HtmlCompat.fromHtml(it, HtmlCompat.FROM_HTML_MODE_LEGACY),
+                    Snackbar.LENGTH_INDEFINITE
+                )
+                snackbar.setBackgroundTint(MaterialColors.getColor(this, R.attr.colorError, null))
+                snackbar.setTextColor(MaterialColors.getColor(this, R.attr.colorOnError, null))
+                snackbar.setActionTextColor(MaterialColors.getColor(this, R.attr.colorOnError, null))
+                snackbar.setAction(R.string.set_api_key) {
+                    snackbar.dismiss()
+                    showApiKeyDialog()
+                }
+                snackbar.setTextMaxLines(20)
+                // tapping the banner itself opens the API key dialog as well
+                snackbar.view.setOnClickListener {
+                    snackbar.dismiss()
+                    showApiKeyDialog()
+                }
+                errorSnackbar = snackbar
+                snackbar.show()
             }
         }
 
@@ -389,35 +268,23 @@ class MainActivity : BaseActivity() {
             menuItemRefresh?.isEnabled = isRefreshing.not()
         }
 
-        // input changed
-        viewModel.getCurrentBaseValueFormatted().observe(this) {
-            tvFrom.text = it
-        }
-        viewModel.getResultFormatted().observe(this) {
-            tvTo.text = it
-        }
+        // calculation input changed
         viewModel.getCalculationInputFormatted().observe(this) {
             tvCalculations.text = it
         }
 
-        // selected rates changed
-        viewModel.getBaseCurrency().observe(this) { currency ->
-            spinnerFrom.setSelection(currency)
-            // conversion preview
-            if (currency != null)
-                // get rate from currency
-                viewModel.getExchangeRates().value?.rates?.find { it.currency == currency }?.value
-                    // give it to the adapter
-                    ?.let { spinnerTo.setCurrentRate(Rate(currency, it)) }
+        // currency list changed
+        viewModel.getCurrencies().observe(this) { currencies ->
+            renderCurrencyRows(currencies)
         }
-        viewModel.getDestinationCurrency().observe(this) { currency ->
-            spinnerTo.setSelection(currency)
-            // conversion preview
-            if (currency != null)
-                // get rate from currency
-                viewModel.getExchangeRates().value?.rates?.find { it.currency == currency }?.value
-                    // give it to the adapter
-                    ?.let { spinnerFrom.setCurrentRate(Rate(currency, it)) }
+        // converted values changed
+        viewModel.getConversions().observe(this) { conversions ->
+            latestConversions = conversions.associateBy { it.currency }
+            updateCurrencyValues()
+        }
+        // active input row changed
+        viewModel.getActiveCurrency().observe(this) { currency ->
+            updateActiveCurrency(currency)
         }
 
         // fee changed
@@ -432,23 +299,84 @@ class MainActivity : BaseActivity() {
             )
         }
 
-        viewModel.getCurrentBaseValueAsNumber().observe(this) {
-            spinnerTo.setCurrentSum(it)
-        }
-        viewModel.getResultAsNumber().observe(this) {
-            spinnerFrom.setCurrentSum(it)
-        }
+    }
 
-        viewModel.isExtendedKeypadEnabled.observe(this) { extendedEnabled ->
-            val keypadRegular = findViewById<View>(R.id.keypad)
-            val keypadExtended = findViewById<View>(R.id.keypad_extended)
-            // activate the correct keypad
-            keypadRegular.visibility = if (extendedEnabled) View.GONE else View.VISIBLE
-            keypadExtended.visibility = if (extendedEnabled) View.VISIBLE else View.GONE
-            // decimal button: use correct char for the current locale
-            val separator = getDecimalSeparator(this)
-            keypadExtended.findViewById<TextView>(R.id.btn_decimal).text = separator
-            keypadRegular.findViewById<TextView>(R.id.btn_decimal).text = separator
+    private fun renderCurrencyRows(currencies: List<Currency>) {
+        // remove surplus rows
+        while (currencyRows.size > currencies.size) {
+            val row = currencyRows.removeAt(currencyRows.lastIndex)
+            rowsContainer.removeView(row.root)
+        }
+        // add missing rows
+        while (currencyRows.size < currencies.size) {
+            val root = layoutInflater.inflate(R.layout.row_conversion, rowsContainer, false)
+            val row = CurrencyRow(
+                root = root,
+                spinner = root.findViewById(R.id.spinnerConversion),
+                text = root.findViewById(R.id.textConversion),
+                index = currencyRows.size
+            )
+            // tap a row (or its value) to use it as the input row
+            val activate = View.OnClickListener {
+                row.currency?.let { viewModel.setActiveCurrency(it) }
+            }
+            root.setOnClickListener(activate)
+            row.text.setOnClickListener(activate)
+            root.findViewById<View>(R.id.scrollConversion).setOnClickListener(activate)
+            row.spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    if (position != -1 && parent?.adapter?.isEmpty != true) {
+                        val rate = parent?.adapter?.getItem(position) as Rate?
+                        val current = viewModel.getCurrencies().value
+                        if (rate != null &&
+                            current != null &&
+                            row.index in current.indices &&
+                            current[row.index] != rate.currency
+                        )
+                            viewModel.setCurrency(row.index, rate.currency)
+                    }
+                }
+            }
+            // long click copies the value
+            row.text.setOnLongClickListener {
+                copyToClipboard(row.text.text.toString())
+                true
+            }
+            row.spinner.setRates(viewModel.getExchangeRates().value?.rates)
+            rowsContainer.addView(root)
+            currencyRows.add(row)
+        }
+        // update rows
+        currencyRows.forEachIndexed { index, row ->
+            row.index = index
+            val currency = currencies[index]
+            row.currency = currency
+            row.spinner.setSelection(currency)
+        }
+        updateActiveCurrency(viewModel.getActiveCurrency().value)
+        updateCurrencyValues()
+    }
+
+    private fun updateCurrencyValues() {
+        currencyRows.forEach { row ->
+            val value = row.currency?.let { latestConversions[it]?.value }
+            row.text.text = value ?: ""
+        }
+    }
+
+    private fun updateActiveCurrency(currency: Currency?) {
+        val activeColor = MaterialColors.getColor(this, R.attr.colorPrimary, Color.WHITE)
+        val inactiveColor = MaterialColors.getColor(this, android.R.attr.textColorPrimary, Color.WHITE)
+        currencyRows.forEach { row ->
+            row.text.setTextColor(
+                if (row.currency == currency) activeColor else inactiveColor
+            )
         }
     }
 
@@ -528,16 +456,6 @@ class MainActivity : BaseActivity() {
                 }
         }
         return true
-    }
-
-    /*
-     * swap currencies
-     */
-    fun toggleEvent(@Suppress("UNUSED_PARAMETER") view: View) {
-        val from = spinnerFrom.selectedItemPosition
-        val to = spinnerTo.selectedItemPosition
-        spinnerFrom.setSelection(to)
-        spinnerTo.setSelection(from)
     }
 
     private fun prepareFoldableLayoutChanges() {

@@ -13,8 +13,6 @@ import com.google.android.material.imageview.ShapeableImageView
 import de.salomax.currencies.R
 import de.salomax.currencies.model.Currency
 import de.salomax.currencies.model.Rate
-import de.salomax.currencies.util.hasAppendedCurrencySymbol
-import de.salomax.currencies.util.toHumanReadableNumber
 
 @SuppressLint("NotifyDataSetChanged")
 class SearchableSpinnerDialogAdapter(private val context: Context) :
@@ -28,10 +26,6 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
     private var ratesFiltered: MutableList<Rate> = mutableListOf()
     private var stars: Set<Currency> = setOf()
 
-    private var isPreviewConversionEnabled: Boolean = false
-    private var currentBaseRate: Rate? = null
-    private var currentBaseSum: Double = 1.0
-
     private var filterStarred = false
     private var filterText: String? = null
 
@@ -39,33 +33,13 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
     private val drawableFavEmpty = ContextCompat.getDrawable(context, R.drawable.ic_favorite_empty)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return when (viewType) {
-            // regular
-            0 -> ViewHolder(LayoutInflater.from(context).inflate(R.layout.row_currency_dropdown, parent, false))
-            // api hint
-            1 -> ViewHolderApiHint(LayoutInflater.from(context).inflate(R.layout.row_currency_dropdown_api_hint, parent, false))
-            else -> throw IllegalArgumentException("View type must either be 0 or 1.")
-        }
+        return ViewHolder(
+            LayoutInflater.from(context).inflate(R.layout.row_currency_dropdown, parent, false)
+        )
     }
 
-    override fun getItemViewType(position: Int): Int {
-        return if (position == itemCount - 1) 1 else 0
-    }
-
-    @SuppressLint("SetTextI18n")
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        // api hint
-        if (position == itemCount - 1) {
-            holder as ViewHolderApiHint
-            // here, we just show the hint, that there are more APIs to choose from
-            return
-        }
-        // regular
         holder as ViewHolder
-
-        holder.ivFlag.visibility = View.VISIBLE
-        holder.tvCode.visibility = View.VISIBLE
-        holder.btnStar.visibility = View.VISIBLE
 
         val item = ratesFiltered[position]
         // flag
@@ -74,34 +48,6 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
         holder.tvCode.text = item.currency.iso4217Alpha()
         // full name ("US Dollar")
         holder.tvName.text = item.currency.fullName(context)
-        // conversion preview
-        if (isPreviewConversionEnabled && currentBaseRate != null) {
-            if (holder.tvRate.visibility == View.GONE)
-                holder.tvRate.visibility = View.VISIBLE
-            // source
-            val sourceSymbol = currentBaseRate!!.currency.symbol() ?: ""
-            val source = (if (currentBaseSum == 0.0) 1.0 else currentBaseSum)
-                .toString()
-                .toHumanReadableNumber(context, decimalPlaces = 2, trim = true)
-            // destination
-            val destinationSymbol = item.currency.symbol() ?: ""
-            val destination = (if (currentBaseSum == 0.0) 1.0 else currentBaseSum)
-                .div(currentBaseRate!!.value)
-                .times(item.value)
-                .toString()
-                .toHumanReadableNumber(context, decimalPlaces = 2, trim = true)
-            // set text
-            val left =
-                if (sourceSymbol.isEmpty()) source
-                else if (hasAppendedCurrencySymbol(context)) "$source $sourceSymbol" else "$sourceSymbol $source"
-            val right =
-                if (destinationSymbol.isEmpty()) destination
-                else if (hasAppendedCurrencySymbol(context)) "$destination $destinationSymbol" else "$destinationSymbol $destination"
-            holder.tvRate.text = "$left = $right".replace("\u200F", "").trim()
-        } else {
-            if (holder.tvRate.visibility != View.GONE)
-                holder.tvRate.visibility = View.GONE
-        }
         holder.btnStar.setImageDrawable(
             if (stars.contains(item.currency)) drawableFav
             else drawableFavEmpty
@@ -109,8 +55,7 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
     }
 
     override fun getItemCount(): Int {
-        // + 1: add another row, with a hint that there are different API providers
-        return ratesFiltered.size + 1
+        return ratesFiltered.size
     }
 
     fun setRates(rates: List<Rate>?) {
@@ -136,20 +81,6 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
 
     fun filter(constraint: String?) {
         this.filterText = constraint
-        update()
-    }
-
-    //  conversion preview
-    fun setPreviewConversionEnabled(enabled: Boolean) {
-        isPreviewConversionEnabled = enabled
-        update()
-    }
-    fun setCurrentRate(currentRate: Rate) {
-        currentBaseRate = currentRate
-        update()
-    }
-    fun setCurrentSum(currentSum: Double) {
-        currentBaseSum = currentSum
         update()
     }
 
@@ -181,14 +112,11 @@ class SearchableSpinnerDialogAdapter(private val context: Context) :
         ratesFiltered = rates.toMutableList()
     }
 
-    inner class ViewHolderApiHint(itemView: View) : RecyclerView.ViewHolder(itemView)
-
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
         val ivFlag: ShapeableImageView = itemView.findViewById(R.id.image)
         val tvCode: TextView = itemView.findViewById(R.id.text2)
         val tvName: TextView = itemView.findViewById(R.id.text)
-        val tvRate: TextView = itemView.findViewById(R.id.text3)
         val btnStar: ImageButton = itemView.findViewById(R.id.btn_fav)
 
         init {

@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="desc_toggle_currencies">Veksle valuta</string>
     <string name="info_date_latest">Kurser fra &lt;b&gt;%1$s&lt;/b&gt; via &lt;b&gt;%2$s&lt;/b&gt;</string>
-    <string name="info_date_historical">Historiske priser på &lt;b&gt;%1$s&lt;/b&gt; med &lt;b&gt;%2$s&lt;/b&gt;</string>
     <string name="copied_to_clipboard">Kopierte &lt;b&gt;%s&lt;/b&gt; til utklippstavlen</string>
-    <string name="historical_rates_dialog_title">Historiske priser</string>
-    <string name="historical_rates_dialog_toggle">Bruk valutakurser for en bestemt dato. Deaktiver, for alltid å ta de nyeste.</string>
     <string name="error">Feil: %s</string>
     <string name="error_generic">Ukjent problem.</string>
     <string name="error_http">Serveren svarte med HTTP %d</string>
@@ -14,6 +10,5 @@
     <string name="error_api_error">Det var en API feil. Vennligst prøv igjen senere.</string>
     <string name="menu_settings">Innstillinger</string>
     <string name="menu_refresh">Oppdater kurs</string>
-    <string name="menu_timeline">Valutakurs historikk</string>
     <string name="tooltip_filter_starred">Vis kun favorittvalutaer.</string>
 </resources>

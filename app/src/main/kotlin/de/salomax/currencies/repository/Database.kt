@@ -21,6 +21,8 @@ class Database(context: Context) {
     private val keyDate = "_date"
     private val keyBaseRate = "_base"
     private val keyProvider = "_provider"
+    private val keyNextUpdate = "_nextUpdate"
+    private val keyLastUpdate = "_lastUpdate"
 
     fun insertExchangeRates(items: ExchangeRates) {
         // don't insert null-values. this would clear the cache
@@ -33,6 +35,8 @@ class Database(context: Context) {
                 editor.putString(keyDate, items.date.toString())
                 editor.putString(keyBaseRate, items.base?.iso4217Alpha())
                 editor.putInt(keyProvider, items.provider?.id ?: -1)
+                editor.putLong(keyNextUpdate, items.nextUpdate ?: -1)
+                editor.putLong(keyLastUpdate, items.lastUpdate ?: -1)
                 items.rates?.forEach { rate ->
                     editor.putFloat(rate.currency.iso4217Alpha(), rate.value)
                 }
@@ -49,31 +53,72 @@ class Database(context: Context) {
         return prefsRates.getString(keyDate, null)?.let { LocalDate.parse(it) }
     }
 
+    /**
+     * Unix timestamp (in seconds) of the next update announced by the provider.
+     * Returns null, if the provider doesn't provide this information.
+     */
+    fun getNextUpdate(): Long? {
+        return prefsRates.getLong(keyNextUpdate, -1).takeIf { it != -1L }
+    }
+
+    fun getCachedProvider(): ApiProvider? {
+        return prefsRates.getInt(keyProvider, -1)
+            .takeIf { it != -1 }
+            ?.let { ApiProvider.fromId(it) }
+    }
+
     /*
      * last state ==================================================================================
      */
     private val prefsLastState: SharedPreferences = context.getSharedPreferences("last_state", MODE_PRIVATE)
 
-    private val keyLastStateFrom = "_last_from"
-    private val keyLastStateTo = "_last_to"
+    private val keyLastCurrencies = "_last_currencies"
+    private val keyActiveCurrency = "_active_currency"
     private val keyIsUpdating = "_isUpdating"
-    private val keyHistoricalDate = "_historical_date"
 
-    fun saveLastUsedRates(from: Currency?, to: Currency?) {
-        prefsLastState.apply {
-            from?.let { edit().putString(keyLastStateFrom, it.iso4217Alpha()).apply() }
-            to?.let { edit().putString(keyLastStateTo, it.iso4217Alpha()).apply() }
+    private val defaultCurrencies = listOf(
+        Currency.EUR,
+        Currency.USD,
+        Currency.CNY,
+        Currency.JPY
+    )
+
+    fun saveLastUsedCurrencies(currencies: List<Currency>) {
+        prefsLastState.edit()
+            .putString(
+                keyLastCurrencies,
+                currencies.take(4).joinToString(",") { it.iso4217Alpha() }
+            )
+            .apply()
+    }
+
+    /**
+     * Always returns four distinct currencies. Missing entries are filled with the defaults.
+     */
+    fun getLastUsedCurrencies(): List<Currency> {
+        val stored = prefsLastState.getString(keyLastCurrencies, null)
+            ?.split(",")
+            ?.mapNotNull { Currency.fromString(it.trim()) }
+            ?.distinct()
+            .orEmpty()
+        val result = stored.toMutableList()
+        for (currency in defaultCurrencies) {
+            if (result.size >= 4)
+                break
+            if (currency !in result)
+                result.add(currency)
         }
+        return result.take(4)
     }
 
-    fun getLastBaseCurrency(): LiveData<Currency?> {
-        return SharedPreferenceStringLiveData(prefsLastState, keyLastStateFrom, "USD")
-            .map { Currency.fromString(it!!) }
+    fun saveActiveCurrency(currency: Currency) {
+        prefsLastState.edit().putString(keyActiveCurrency, currency.iso4217Alpha()).apply()
     }
 
-    fun getLastDestinationCurrency(): LiveData<Currency?> {
-        return SharedPreferenceStringLiveData(prefsLastState, keyLastStateTo, "EUR")
-            .map { Currency.fromString(it!!) }
+    fun getActiveCurrency(): Currency {
+        return prefsLastState.getString(keyActiveCurrency, null)
+            ?.let { Currency.fromString(it) }
+            ?: defaultCurrencies.first()
     }
 
     fun setUpdating(updating: Boolean) {
@@ -82,24 +127,6 @@ class Database(context: Context) {
 
     fun isUpdating(): SharedPreferenceBooleanLiveData {
         return SharedPreferenceBooleanLiveData(prefsLastState, keyIsUpdating, false)
-    }
-
-    fun setHistoricalDate(date: LocalDate?) {
-        prefsLastState.edit().putLong(keyHistoricalDate, date?.toMillis() ?: -1).apply()
-    }
-
-    fun getHistoricalLiveDate(): LiveData<LocalDate?> {
-        return SharedPreferenceLongLiveData(prefsLastState, keyHistoricalDate, -1).map {
-            if (it == -1L) null
-            else it.toLocalDate()
-        }
-    }
-
-    fun getHistoricalDate(): LocalDate? {
-        return when (val date = prefsLastState.getLong(keyHistoricalDate, -1)) {
-            -1L -> null
-            else -> date.toLocalDate()
-        }
     }
 
     /*
@@ -163,45 +190,28 @@ class Database(context: Context) {
      */
     private val prefs: SharedPreferences = context.getSharedPreferences("prefs", MODE_PRIVATE)
 
-    private val keyApi = "_api"
-    private val keyOpenExchangeratesApiKey = "_api_openExchangeratesApiKey"
+    private val keyExchangeRateApiKey = "_api_exchangeRateApiKey"
     private val keyTheme = "_theme"
     private val keyPureBlackEnabled = "_pureBlackEnabled"
     private val keyFeeEnabled = "_feeEnabled"
     private val keyFeeValue = "_fee"
-    private val keyPreviewConversionEnabled = "_previewConversionEnabled"
-    private val keyExtendedKeypadEnabled = "_extendedKeypadEnabled"
 
     /* api */
 
-    fun setApiProvider(api: ApiProvider) {
+    fun getApiProvider(): ApiProvider = ApiProvider.EXCHANGERATE_API
+
+    fun setExchangeRateApiKey(id: String?) {
         prefs.apply {
-            edit().putInt(keyApi, api.id).apply()
+            edit().putString(keyExchangeRateApiKey, id).apply()
         }
     }
 
-    fun getApiProvider(): ApiProvider {
-        return ApiProvider.fromId(prefs.getInt(keyApi, -1))
+    fun getExchangeRateApiKey(): String? {
+        return prefs.getString(keyExchangeRateApiKey, null)
     }
 
-    fun getApiProviderAsync(): LiveData<ApiProvider> {
-        return SharedPreferenceIntLiveData(prefs, keyApi, -1).map {
-            ApiProvider.fromId(it)
-        }
-    }
-
-    fun setOpenExchangeRatesApiKey(id: String?) {
-        prefs.apply {
-            edit().putString(keyOpenExchangeratesApiKey, id).apply()
-        }
-    }
-
-    fun getOpenExchangeRatesApiKey(): String? {
-        return prefs.getString(keyOpenExchangeratesApiKey, null)
-    }
-
-    fun getOpenExchangeRatesApiKeyAsync(): LiveData<String?> {
-        return SharedPreferenceStringLiveData(prefs, keyOpenExchangeratesApiKey, null)
+    fun getExchangeRateApiKeyAsync(): LiveData<String?> {
+        return SharedPreferenceStringLiveData(prefs, keyExchangeRateApiKey, null)
     }
 
     /* theme */
@@ -250,31 +260,7 @@ class Database(context: Context) {
     }
 
     fun getFee(): LiveData<Float> {
-        return SharedPreferenceFloatLiveData(prefs, keyFeeValue, 2.2f)
-    }
-
-    /* preview conversion */
-
-    fun setPreviewConversionEnabled(enabled: Boolean) {
-        prefs.apply {
-            edit().putBoolean(keyPreviewConversionEnabled, enabled).apply()
-        }
-    }
-
-    fun isPreviewConversionEnabled(): LiveData<Boolean> {
-        return SharedPreferenceBooleanLiveData(prefs, keyPreviewConversionEnabled, false)
-    }
-
-    /* extended keypad */
-
-    fun setExtendedKeypadEnabled(enabled: Boolean) {
-        prefs.apply {
-            edit().putBoolean(keyExtendedKeypadEnabled, enabled).apply()
-        }
-    }
-
-    fun isExtendedKeypadEnabled(): LiveData<Boolean> {
-        return SharedPreferenceBooleanLiveData(prefs, keyExtendedKeypadEnabled, false)
+        return SharedPreferenceFloatLiveData(prefs, keyFeeValue, 0.5f)
     }
 
 }

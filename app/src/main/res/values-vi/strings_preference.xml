@@ -5,10 +5,6 @@
     <string name="category_settings">Cài đặt chung</string>
     <string name="fee_title">Phí giao dịch nước ngoài</string>
     <string name="fee_summary">Tùy vào thỏa thuận thẻ tín dụng của bạn, ngân hàng của bạn có thể thu phí giao dịch trao đổi nước ngoài. Ở đây bạn có thể nhập phí đó. Nó sẽ được thêm vào phép tính, để bạn biết bạn <i>thực sự</i> trả bao nhiêu tiền.</string>
-    <string name="previewConversion_title">Xem trước chuyển đổi</string>
-    <string name="previewConversion_summary">Hiện việc chuyển đổi hiện tại cho mỗi tỉ lệ ở trình chọn tiền tệ.</string>
-    <string name="extendedKeypad_title">Bàn phím mở rộng</string>
-    <string name="extendedKeypad_summary">Thêm hai nút: <b>00</b>&nbsp;và&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Ngoại hình</string>
     <string name="system_default">Theo chế độ mặc định của hệ thống</string>
     <string name="theme_title">Thiết kế</string>
@@ -49,10 +45,6 @@
 
     <!-- api -->
     <string name="category_api">Tỉ lệ chuyển đổi</string>
-    <string name="api_title">Nhà cung cấp dữ liệu</string>
-    <string name="api_open_exchangerates_api_key_title">Mã API Open Exchangerates</string>
-    <string name="api_open_exchangerates_api_key_message">Để sử dụng Nguồn này, bạn phải tạo mã API cá nhân.\n\nĐể làm vậy, hãy đến https://openexchangerates.org/signup/free và tạo tài khoản miễn phí.\nCuối cùng, bạn chỉ cần tạo App ID mới trong Dashboard của bạn và nhập nó ở đây:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>Yêu cầu có mã API</i></string>
     <string name="api_about_title">Về %s</string>
     <string name="api_refreshPeriod_title">Khoảng thời gian làm mới</string>
     <!-- about -->

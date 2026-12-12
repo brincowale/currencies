@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="desc_toggle_currencies">alternar monedas</string>
     <string name="info_conversion">%1$s %2$s ≈ %3$s %4$s</string>
     <string name="info_date_latest">Tipos del &lt;b&gt;%1$s&lt;/b&gt; vía &lt;b&gt;%2$s&lt;/b&gt;</string>
-    <string name="info_date_historical">Tasas históricas de &lt;b&gt;%1$s&lt;/b&gt; por &lt;b&gt;%2$s&lt;/b&gt;</string>
     <string name="copied_to_clipboard">Copiado &lt;b&gt;%s&lt;/b&gt; al portapapeles</string>
-    <string name="historical_rates_dialog_title">Tasas históricas</string>
-    <string name="historical_rates_dialog_toggle">Utilice los tipos de cambio de una fecha específica. Deshabilitar, para tomar siempre las más recientes.</string>
     <string name="error">Error: %s</string>
     <string name="error_generic">Problema desconocido.</string>
     <string name="error_http">El servidor ha respondido con HTTP %d.</string>
@@ -14,13 +10,8 @@
     <string name="error_no_data">No se ha podido conectar con el servidor.</string>
     <string name="error_empty_response">El servidor no tiene datos para esta solicitud.</string>
     <string name="error_api_error">Ha habido un error en la API. Por favor, inténtelo de nuevo más tarde.</string>
-    <string name="error_try_another_api">Sin embargo, hay otros proveedores de datos que puedes elegir en los ajustes. ¡Pruébalo!</string>
     <string name="error_no_api_key">Para poder utilizar esta fuente es necesario disponer de una clave API válida.</string>
-    <string name="error_invalid_api_key">HTTP 401 - Por favor, compruebe su clave API.</string>
-    <string name="error_unsupported_timeline">Esta API no admite datos cronológicos.</string>
     <string name="menu_settings">Configuración</string>
     <string name="menu_refresh">Tarifas de actualización</string>
-    <string name="menu_timeline">Historial de tipos de cambio</string>
     <string name="tooltip_filter_starred">Mostrar solo las monedas con estrella.</string>
-    <string name="currency_dropdown_api_hint">¿Falta algo? Los distintos proveedores de datos ofrecen monedas diferentes. ¡Ve a la configuración para probar con otra! 🤗</string>
 </resources>

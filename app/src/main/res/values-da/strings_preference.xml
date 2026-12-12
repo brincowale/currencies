@@ -5,10 +5,6 @@
     <string name="category_settings">Generelle indstillinger</string>
     <string name="fee_title">Gebyr for udenlandske transaktioner</string>
 
-    <string name="previewConversion_title">Forhåndsvisning af konvertering</string>
-    <string name="previewConversion_summary">Vis den nuværende konverteringsrate for hver valuta i valutavælgeren.</string>
-    <string name="extendedKeypad_title">Udvidet tastatur</string>
-    <string name="extendedKeypad_summary">Tilføj to yderligere knapper: <b>00</b>&nbsp;og&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Udseende</string>
     <string name="system_default">Systemstandard</string>
     <string name="theme_title">Design</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">Kinesisk (Traditionel)</string>
     <!-- api -->
     <string name="category_api">Valutakurser</string>
-    <string name="api_title">Dataudbyder</string>
-    <string name="api_open_exchangerates_api_key_title">API-nøgle for Open Exchangerates</string>
-    <string name="api_open_exchangerates_api_key_message">For at bruge denne kilde, skal du oprette en personlig API-nøgle.\n\nFor at gøre det skal du gå ind på https://openexchangerates.org/signup/free og oprette en gratis konto.\nTil sidst skal du blot generere et nyt app-ID i dit Dashboard og indtaste det her:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>API-nøgle krævet</i></string>
     <string name="api_about_title">Omkring %s</string>
     <string name="api_refreshPeriod_title">Opdateringsfrekvens</string>
     <!-- about -->

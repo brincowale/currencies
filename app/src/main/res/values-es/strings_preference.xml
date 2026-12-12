@@ -5,10 +5,6 @@
     <string name="category_settings">Configuración general</string>
     <string name="fee_title">Tasa de transacción extranjera</string>
     <string name="fee_summary">Dependiendo del acuerdo de su tarjeta de crédito, su banco puede cobrar una comisión por todas las transacciones de cambio de divisas. Aquí puedes introducir esa comisión. Se añadirá al cálculo, para que sepas cuánto pagas <i>realmente</i>.</string>
-    <string name="previewConversion_title">Vista previa de la conversión</string>
-    <string name="previewConversion_summary">Mostrar la conversión actual para cada tipo de cambio en el selector de moneda.</string>
-    <string name="extendedKeypad_title">Teclado extendido</string>
-    <string name="extendedKeypad_summary">Agregar dos botones adicionales: <b>00</b>&nbsp;y&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Apariencia</string>
     <string name="system_default">Predeterminado del sistema</string>
     <string name="theme_title">Tema</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">Chino (tradicional)</string>
     <!-- api -->
     <string name="category_api">Tipos de cambio</string>
-    <string name="api_title">Proveedor de datos</string>
-    <string name="api_open_exchangerates_api_key_title">Clave API de Open Exchangerates</string>
-    <string name="api_open_exchangerates_api_key_message">Para utilizar esta fuente, tienes que crear tu Clave API personal.\n\nPara ello, vaya a https://openexchangerates.org/signup/free y cree una cuenta gratuita.\nPor último, simplemente genera un nuevo App ID dentro de tu Dashboard e introdúcelo aquí:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>Clave API requerida</i></string>
     <string name="api_about_title">Sobre %s</string>
     <string name="api_refreshPeriod_title">Periodo de actualización</string>
     <!-- about -->

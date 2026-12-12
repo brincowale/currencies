@@ -13,5 +13,11 @@ data class ExchangeRates(
     @field:Json(name = "date") val date: LocalDate?,
     @field:Json(name = "rates") val rates: List<Rate>?,
 
-    @Transient val provider: ApiProvider? = null
+    @Transient val provider: ApiProvider? = null,
+
+    // unix timestamp (seconds) of the next update announced by the provider, if available
+    @Transient val nextUpdate: Long? = null,
+
+    // unix timestamp (seconds) of the last update announced by the provider, if available
+    @Transient val lastUpdate: Long? = null
 )

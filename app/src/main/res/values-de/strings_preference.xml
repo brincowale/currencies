@@ -5,10 +5,6 @@
     <string name="category_settings">Haupteinstellungen</string>
     <string name="fee_title">Fremdwährungsgebühr</string>
     <string name="fee_summary">In den Konditionen mancher Kreditkarten sind Gebühren für den Einsatz im Ausland bzw. mit Fremdwährungen enthalten. Hier kannst du die Gebühr deiner Karte eintragen. Sie wird dann auf alle Umrechnungen aufgeschlagen, damit du weißt, wie viel du <i>wirklich</i> zahlst.</string>
-    <string name="previewConversion_title">Umrechnungsvorschau</string>
-    <string name="previewConversion_summary">Im Währungsauswahldialog die aktuelle Umrechnung für jeden Kurs anzeigen.</string>
-    <string name="extendedKeypad_title">Erweiterte Tastatur</string>
-    <string name="extendedKeypad_summary">Füge zwei zusätzliche Tasten hinzu: <b>00</b>&nbsp;und&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Aussehen</string>
     <string name="system_default">Standardeinstellung des Systems</string>
     <string name="theme_title">Design</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">Chinesisch (Traditionell)</string>
     <!-- api -->
     <string name="category_api">Wechselkurse</string>
-    <string name="api_title">Datenquelle</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates API-Schlüssel</string>
-    <string name="api_open_exchangerates_api_key_message">Um diese Quelle zu nutzen, muss ein persönlicher API-Schlüssel erstellt werden.\n\nHierfür auf https://openexchangerates.org/signup/free gehen und einen kostenlosen Account erstellen.\nZuletzt, einfach eine neue App ID im Dashboard generieren und hier eintragen:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>API-Schlüssel benötigt</i></string>
     <string name="api_about_title">Über %s</string>
     <string name="api_refreshPeriod_title">Aktualisierungsintervall</string>
     <!-- about -->

@@ -17,16 +17,23 @@ import de.salomax.currencies.model.Currency
 import de.salomax.currencies.model.ExchangeRates
 import de.salomax.currencies.repository.Database
 import de.salomax.currencies.repository.ExchangeRatesRepository
-import de.salomax.currencies.util.combineWith
 import de.salomax.currencies.util.getDecimalSeparator
 import de.salomax.currencies.util.getLocale
 import de.salomax.currencies.util.getSignificantDecimalPlaces
 import de.salomax.currencies.util.hasAppendedCurrencySymbol
 import de.salomax.currencies.util.toHumanReadableNumber
 import org.mariuszgromada.math.mxparser.Expression
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.Collator
 import java.time.LocalDate
 import java.time.ZoneId
+
+data class CurrencyConversion(
+    val currency: Currency,
+    val value: SpannableStringBuilder,
+    val valueAsDouble: Double
+)
 
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidViewModel(app) {
@@ -53,16 +60,19 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
 
     // ui
     private var isUpdating: LiveData<Boolean> = repository.isUpdating()
-    val isExtendedKeypadEnabled: LiveData<Boolean> = Database(app).isExtendedKeypadEnabled()
 
 
     // number input
     private val currentBaseValueText = MutableLiveData("0")
     private val currentCalculationValueText = MutableLiveData<String?>()
+    // after switching the active row, the first typed number replaces the converted value
+    private var replaceInputOnNextNumber = false
 
-    // currency selection
-    private val currentBaseCurrency: LiveData<Currency?>
-    private val currentDestinationCurrency: LiveData<Currency?>
+    // currency selection: always exactly four rows, any of them can be the input
+    private val selectedCurrencies = MutableLiveData<List<Currency>>()
+    private val currentCurrencies: LiveData<List<Currency>>
+    private val selectedActiveCurrency = MutableLiveData<Currency>()
+    private val activeCurrency: LiveData<Currency>
 
     // fee
     private val isFeeEnabled: LiveData<Boolean>
@@ -77,20 +87,21 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
         // "Rates are updated around midnight UTC every working day."
         val currentDate = LocalDate.now(ZoneId.of("UTC"))
         val cachedDate = Database(app).getDate()
-        val historicalDate = Database(app).getHistoricalDate()
+        val currentProvider = Database(app).getApiProvider()
+        val cachedProvider = Database(app).getCachedProvider()
+        val nextUpdate = Database(app).getNextUpdate()
+        val now = System.currentTimeMillis() / 1000
 
         dbLiveItems = when {
             // force-use cache
             onlyCache -> Database(app).getExchangeRates()
             // first run: fetch data
             cachedDate == null -> repository.getExchangeRates()
-            // historical rates in use...
-            historicalDate != null -> {
-                // ...and already cached
-                if (historicalDate == cachedDate) Database(app).getExchangeRates()
-                // ...and not cached
-                else repository.getExchangeRates()
-            }
+            // the provider announced when the next update will be available:
+            // keep using the cache until then
+            nextUpdate != null &&
+                    cachedProvider == currentProvider &&
+                    now < nextUpdate -> Database(app).getExchangeRates()
             // fetch if stored date is before the current date
             cachedDate.isBefore(currentDate) -> repository.getExchangeRates()
             // else just use the cached value
@@ -133,43 +144,61 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
 
         // update currently selected currencies when rates are updated:
         // sometimes the selected rates aren't available anymore, so reset them
-        val baseCurrency = Database(app).getLastBaseCurrency()
-        val destinationCurrency = Database(app).getLastDestinationCurrency()
-        currentBaseCurrency = object : MediatorLiveData<Currency?>() {
-            var base: Currency? = null
+        selectedCurrencies.value = Database(app).getLastUsedCurrencies()
+        selectedActiveCurrency.value = Database(app).getActiveCurrency()
+
+        currentCurrencies = object : MediatorLiveData<List<Currency>>() {
+            var selected: List<Currency>? = null
             var rates: ExchangeRates? = null
 
             init {
-                addSource(baseCurrency) { base = it; update() }
+                addSource(selectedCurrencies) { selected = it; update() }
                 addSource(exchangeRates) { rates = it; update() }
             }
 
             private fun update() {
-                this.value =
-                    // last used is present in the current currency set
-                    rates?.rates?.find { it.currency == base }?.currency
-                        // not present, so just return the first of the set
-                        ?: rates?.rates?.firstOrNull()?.currency
+                val selected = selected ?: emptyList()
+                val available = rates?.rates?.map { it.currency }.orEmpty()
+                if (available.isEmpty()) {
+                    value = selected.take(4)
+                    return
+                }
+                val result = selected.filter { it in available }.distinct().toMutableList()
+                // fill up to four currencies, preferring the defaults
+                val defaults = listOf(Currency.EUR, Currency.USD, Currency.CNY, Currency.JPY)
+                for (currency in defaults + available) {
+                    if (result.size >= 4)
+                        break
+                    if (currency in available && currency !in result)
+                        result.add(currency)
+                }
+                value = result.take(4)
             }
         }
-        currentDestinationCurrency = object : MediatorLiveData<Currency?>() {
-            var destination: Currency? = null
-            var rates: ExchangeRates? = null
+
+        activeCurrency = object : MediatorLiveData<Currency>() {
+            var active: Currency? = null
+            var currencies: List<Currency> = emptyList()
 
             init {
-                addSource(destinationCurrency) { destination = it; update() }
-                addSource(exchangeRates) { rates = it; update() }
+                addSource(selectedActiveCurrency) { active = it; update() }
+                addSource(currentCurrencies) { currencies = it; update() }
             }
 
             private fun update() {
-                this.value =
-                    // last used is present in the current currency set
-                    rates?.rates?.find { it.currency == destination }?.currency
-                            // not present, so just return the first of the set
-                        ?: rates?.rates?.firstOrNull()?.currency
+                val newValue = currencies.find { it == active }
+                    ?: currencies.firstOrNull()
+                    ?: active
+                    ?: Currency.EUR
+                value = newValue
+                // the active currency isn't part of the list anymore: persist the fallback
+                if (newValue != active) {
+                    active = newValue
+                    selectedActiveCurrency.value = newValue
+                    Database(app).saveActiveCurrency(newValue)
+                }
             }
         }
-
     }
 
     /**
@@ -185,6 +214,15 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     internal fun forceUpdateExchangeRate() {
         if (isUpdating.value != true)
             dbLiveItems = repository.getExchangeRates()
+    }
+
+    internal fun getExchangeRateApiKey(): String? {
+        return Database(app).getExchangeRateApiKey()
+    }
+
+    internal fun setExchangeRateApiKey(key: String) {
+        Database(app).setExchangeRateApiKey(key)
+        forceUpdateExchangeRate()
     }
 
     /**
@@ -242,38 +280,46 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     internal val ratesInformationFooter = object : MediatorLiveData<Spanned?>() {
         var exchangeRates: ExchangeRates? = null
         var baseCurrency: Currency? = null
-        var destinationCurrency: Currency? = null
+        var currencyList: List<Currency> = emptyList()
 
         init {
             addSource(getExchangeRates()) { exchangeRates = it; update() }
-            addSource(currentBaseCurrency) { baseCurrency = it; update() }
-            addSource(currentDestinationCurrency) { destinationCurrency = it; update() }
+            addSource(activeCurrency) { baseCurrency = it; update() }
+            addSource(currentCurrencies) { currencyList = it; update() }
         }
 
         fun update() {
-            if (exchangeRates != null && baseCurrency != null && destinationCurrency != null) {
-                // base currency
-                val baseValue = exchangeRates!!.rates?.find { it.currency == baseCurrency }?.value
-                // target currency
-                val destinationValue = exchangeRates!!.rates?.find { it.currency == destinationCurrency }?.value
-                val destinationValueCalculated = baseValue?.let { destinationValue?.div(it) }
+            val base = baseCurrency ?: return
+            val rates = exchangeRates?.rates ?: return
+            val baseValue = rates.find { it.currency == base }?.value ?: return
 
-                // create string
-                this.value = HtmlCompat.fromHtml(
-                    app.getString(
-                        R.string.info_conversion,
-                        "1",
-                        baseCurrency!!.iso4217Alpha(),
-                        String.format(
-                            getLocale(app),
-                            "%.${destinationValueCalculated?.getSignificantDecimalPlaces(2)}f",
-                            destinationValueCalculated
-                        ),
-                        destinationCurrency!!.iso4217Alpha()
-                    ),
-                    HtmlCompat.FROM_HTML_MODE_LEGACY
-                )
-            }
+            // show all other currencies of the current selection in one line
+            val conversions = currencyList
+                .filter { it != base }
+                .mapNotNull { currency ->
+                    val rate = rates.find { it.currency == currency }?.value
+                        ?: return@mapNotNull null
+                    val converted = rate.div(baseValue)
+                    val formatted = String.format(
+                        getLocale(app),
+                        "%.${converted.getSignificantDecimalPlaces(2)}f",
+                        converted
+                    )
+                    "$formatted ${currency.iso4217Alpha()}"
+                }
+            if (conversions.isEmpty())
+                return
+
+            // create string
+            this.value = HtmlCompat.fromHtml(
+                app.getString(
+                    R.string.info_conversion_multi,
+                    "1",
+                    base.iso4217Alpha(),
+                    conversions.joinToString("  ·  ")
+                ),
+                HtmlCompat.FROM_HTML_MODE_LEGACY
+            )
         }
     }
 
@@ -325,38 +371,6 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
         }
     }
 
-    /**
-     * the total base value, converted to double (internal is string)
-     */
-    internal fun getCurrentBaseValueAsNumber(): LiveData<Double> {
-        return currentBaseValue.map {
-            it?.toBigDecimal()?.toDouble() ?: 0.0
-        }
-    }
-
-    /**
-     * the nicely formatted, total base value including the currency symbol at the right position.
-     */
-    internal fun getCurrentBaseValueFormatted(): LiveData<SpannableStringBuilder> {
-        return currentBaseValue.combineWith(currentBaseCurrency) { value, currency ->
-            val number = (value?.toHumanReadableNumber(
-                app,
-                trim = isInCalculationMode(),
-                decimalPlaces = if (isInCalculationMode()) 2 else null
-            ) ?: "0")
-            val symbol = currency?.symbol()
-
-            if (hasAppendedCurrencySymbol(app))
-                SpannableStringBuilder() // 123 $
-                    .bold { append(number) }
-                    .append(if (symbol != null) " $symbol" else "")
-            else
-                SpannableStringBuilder() // $ 123
-                    .append(if (symbol != null) "$symbol " else "")
-                    .bold { append(number) }
-        }
-    }
-
     // ===============================
 
     /**
@@ -371,82 +385,104 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     // ===============================
 
     /**
-     * the total destination value
+     * the values of all four currencies.
+     * The active currency contains the typed input, all others are converted.
      */
-    private val result = object : MediatorLiveData<String>() {
-        var rates : ExchangeRates? = null
-        var baseValue: String? = null
-        var baseCurrency: Currency? = null
-        var destinationCurrency: Currency? = null
+    private val conversions = object : MediatorLiveData<List<CurrencyConversion>>() {
+        var rates: ExchangeRates? = null
+        var inputValue: String? = null
+        var active: Currency? = null
+        var currencies: List<Currency> = emptyList()
         var feeValue: Float? = null
         var feeEnabled: Boolean? = null
 
         init {
             // rates changed
-            addSource(exchangeRates) { rates = it; calculateResult() }
-            // base input changed
-            addSource(currentBaseValue) { baseValue = it; calculateResult() }
-            // base currency changed
-            addSource(currentBaseCurrency) { baseCurrency = it; calculateResult() }
-            // destination currency changed
-            addSource(currentDestinationCurrency) { destinationCurrency = it; calculateResult() }
+            addSource(exchangeRates) { rates = it; calculate() }
+            // input value changed
+            addSource(currentBaseValue) { inputValue = it; calculate() }
+            // active currency changed
+            addSource(activeCurrency) { active = it; calculate() }
+            // currency list changed
+            addSource(currentCurrencies) { currencies = it; calculate() }
             // fee changed
-            addSource(fee) { feeValue = it; calculateResult() }
+            addSource(fee) { feeValue = it; calculate() }
             // fee got enabled/disabled
-            addSource(isFeeEnabled) { feeEnabled = it; calculateResult() }
+            addSource(isFeeEnabled) { feeEnabled = it; calculate() }
         }
 
-        private fun calculateResult() {
-            val baseValue: Double = baseValue?.toBigDecimal()?.toDouble() ?: 0.0
-            val baseRate = rates?.rates?.find { it.currency == baseCurrency }
-            val destinationRate = rates?.rates?.find { it.currency == destinationCurrency }
+        private fun calculate() {
+            val activeCurrency = active ?: return
+            val input = inputValue?.toBigDecimal()?.toDouble() ?: 0.0
+            val rateList = rates?.rates
+            val activeRate = rateList?.find { it.currency == activeCurrency }?.value
 
-            if (baseRate != null && destinationRate != null) {
-                this.value =
-                    baseValue.div(baseRate.value).times(destinationRate.value)
-                        .let {
-                            // add fee, if enabled
-                            if (feeEnabled != null && feeEnabled == true && feeValue != null) {
-                                it + (it * (feeValue!! / 100))
-                            } else {
-                                it
-                            }
-                        }
-                        .toString()
+            value = currencies.mapNotNull { currency ->
+                if (currency == activeCurrency) {
+                    CurrencyConversion(
+                        currency,
+                        formatInputValue(inputValue, currency),
+                        input
+                    )
+                } else {
+                    val rate = rateList?.find { it.currency == currency }?.value
+                        ?: return@mapNotNull null
+                    val baseRate = activeRate ?: return@mapNotNull null
+                    if (baseRate == 0f)
+                        return@mapNotNull null
+                    val converted = input.div(baseRate).times(rate).let {
+                        // add fee, if enabled
+                        if (feeEnabled == true && feeValue != null)
+                            it + (it * (feeValue!! / 100))
+                        else
+                            it
+                    }
+                    CurrencyConversion(
+                        currency,
+                        formatConvertedValue(converted, currency),
+                        converted
+                    )
+                }
             }
         }
     }
 
-    /**
-     * the total destination value, converted to double (internal is string)
-     */
-    internal fun getResultAsNumber(): LiveData<Double> {
-        return result.map {
-            it?.toBigDecimal()?.toDouble() ?: 0.0
-        }
+    private fun formatInputValue(value: String?, currency: Currency): SpannableStringBuilder {
+        val number = (value?.toHumanReadableNumber(
+            app,
+            trim = isInCalculationMode(),
+            decimalPlaces = if (isInCalculationMode()) 2 else null
+        ) ?: "0")
+        return addCurrencySymbol(number, currency)
+    }
+
+    private fun formatConvertedValue(value: Double, currency: Currency): SpannableStringBuilder {
+        val number = value.toString().toHumanReadableNumber(
+            app,
+            trim = true,
+            decimalPlaces = 2
+        )
+        return addCurrencySymbol(number, currency)
+    }
+
+    private fun addCurrencySymbol(number: String, currency: Currency): SpannableStringBuilder {
+        val symbol = currency.symbol()
+
+        return if (hasAppendedCurrencySymbol(app))
+            SpannableStringBuilder() // 123 $
+                .bold { append(number) }
+                .append(if (symbol != null) " $symbol" else "")
+        else
+            SpannableStringBuilder() // $ 123
+                .append(if (symbol != null) "$symbol " else "")
+                .bold { append(number) }
     }
 
     /**
-     * the nicely formatted, total destination value including the currency symbol at the right position.
+     * the values of all four currencies
      */
-    internal fun getResultFormatted(): LiveData<SpannableStringBuilder> {
-        return result.combineWith(currentDestinationCurrency) { value, currency ->
-            val number = (value?.toHumanReadableNumber(
-                app,
-                trim = true,
-                decimalPlaces = 2
-            ) ?: "0")
-            val symbol = currency?.symbol()
-
-            if (hasAppendedCurrencySymbol(app))
-                SpannableStringBuilder() // 123 $
-                    .bold { append(number) }
-                    .append(if (symbol != null) " $symbol" else "")
-            else
-                SpannableStringBuilder() // $ 123
-                    .append(if (symbol != null) "$symbol " else "")
-                    .bold { append(number) }
-        }
+    internal fun getConversions(): LiveData<List<CurrencyConversion>> {
+        return conversions
     }
 
     /*
@@ -454,6 +490,13 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
      */
 
     internal fun addNumber(value: String) {
+        // the first number after switching rows replaces the converted value
+        if (replaceInputOnNextNumber) {
+            currentBaseValueText.value = if (value == "00" || value == "000") "0" else value
+            currentCalculationValueText.value = null
+            replaceInputOnNextNumber = false
+            return
+        }
         // in calculation mode: add to upper row
         if (isInCalculationMode()) {
             // last input was "0"
@@ -479,6 +522,7 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     }
 
     internal fun paste(value: Number) {
+        replaceInputOnNextNumber = false
         // clear base value (but not calculation row!)
         currentBaseValueText.value = "0"
         // paste
@@ -488,6 +532,11 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     }
 
     internal fun addDecimal() {
+        if (replaceInputOnNextNumber) {
+            currentBaseValueText.value = "0"
+            currentCalculationValueText.value = null
+            replaceInputOnNextNumber = false
+        }
         // in calculation mode: add to upper row
         if (isInCalculationMode()) {
             if (!currentCalculationValueText.value!!.substringAfterLast(" ").contains(".")) {
@@ -516,7 +565,10 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
         }
         // delete from lower row
         else {
-            if (currentBaseValueText.value!!.length > 1)
+            if (replaceInputOnNextNumber) {
+                currentBaseValueText.value = "0"
+                replaceInputOnNextNumber = false
+            } else if (currentBaseValueText.value!!.length > 1)
                 currentBaseValueText.value = currentBaseValueText.value?.dropLast(1)
             else
                 clear()
@@ -526,6 +578,7 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     internal fun clear() {
         currentBaseValueText.value = "0"
         currentCalculationValueText.value = null
+        replaceInputOnNextNumber = false
     }
 
     internal fun addition() {
@@ -545,6 +598,7 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
     }
 
     private fun addOperator(operator: String) {
+        replaceInputOnNextNumber = false
 
         fun Char.isOperator(): Boolean {
             return when (this) {
@@ -575,50 +629,54 @@ class MainViewModel(val app: Application, onlyCache: Boolean = false) : AndroidV
      * selected currencies *************************************************************************
      */
 
-    internal fun setBaseCurrency(currency: Currency) {
-        Database(getApplication()).saveLastUsedRates(
-            currency,
-            currentDestinationCurrency.value
-        )
+    internal fun setCurrency(index: Int, currency: Currency) {
+        val current = currentCurrencies.value?.toMutableList() ?: return
+        if (index !in current.indices) return
+        val old = current[index]
+        // if the currency is already used in another row, swap both
+        val otherIndex = current.indexOf(currency)
+        if (otherIndex >= 0 && otherIndex != index)
+            current[otherIndex] = old
+        current[index] = currency
+        selectedCurrencies.value = current
+        Database(getApplication()).saveLastUsedCurrencies(current)
     }
 
-    internal fun setDestinationCurrency(currency: Currency) {
-        Database(getApplication()).saveLastUsedRates(
-            currentBaseCurrency.value,
-            currency
-        )
-    }
-
-    internal fun getBaseCurrency(): LiveData<Currency?> {
-        return  currentBaseCurrency
-    }
-
-    internal fun getDestinationCurrency(): LiveData<Currency?> {
-        return  currentDestinationCurrency
-    }
-
-    /*
-     * historical rates
+    /**
+     * Makes the given row the input row and converts the current value into it.
      */
+    internal fun setActiveCurrency(currency: Currency) {
+        val current = activeCurrency.value
+        if (current == currency) return
 
-    internal fun setHistoricalDate(date: LocalDate?) {
-        // check if previous date was "latest" or historical
-        val wasLatestActive = Database(app).getHistoricalDate() == null
-        // save selected historical date to db
-        Database(getApplication()).setHistoricalDate(date)
-        // refresh, if new date != cached date or if last state was "latest"
-        if (date != Database(app).getDate() || wasLatestActive)
-            forceUpdateExchangeRate()
+        // convert the current input into the new active currency
+        val rates = exchangeRates.value?.rates
+        val currentRate = rates?.find { it.currency == current }?.value
+        val newRate = rates?.find { it.currency == currency }?.value
+        val currentValue = currentBaseValue.value?.toBigDecimal()?.toDouble() ?: 0.0
+        val newValue =
+            if (currentRate != null && newRate != null && currentRate != 0f)
+                currentValue.div(currentRate).times(newRate)
+            else
+                currentValue
+
+        currentBaseValueText.value = BigDecimal.valueOf(newValue)
+            .setScale(2, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+            .toPlainString()
+        currentCalculationValueText.value = null
+        replaceInputOnNextNumber = true
+        selectedActiveCurrency.value = currency
+        Database(getApplication()).saveActiveCurrency(currency)
     }
 
-    internal fun getHistoricalDate(): LocalDate? {
-        return Database(getApplication()).getHistoricalDate()
+    internal fun getCurrencies(): LiveData<List<Currency>> {
+        return currentCurrencies
     }
 
-    internal fun getHistoricalLiveDate(): LiveData<LocalDate?> {
-        return Database(getApplication()).getHistoricalLiveDate()
+    internal fun getActiveCurrency(): LiveData<Currency> {
+        return activeCurrency
     }
-
 
     /*
      * helpers =====================================================================================

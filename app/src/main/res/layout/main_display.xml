@@ -20,15 +20,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- guideline **************************************************** -->
-
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/guideline_display"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".45" />
-
         <!-- refresh indicator ******************************************** -->
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -42,21 +33,34 @@
             app:layout_constraintTop_toTopOf="parent"
             app:trackColor="@android:color/transparent" />
 
-        <!-- toggle button & separator ************************************ -->
+        <!-- calculation ************************************************** -->
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/btn_toggle"
+        <TextView
+            android:id="@+id/textCalculations"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="40dp"
-            android:backgroundTint="?attr/colorPrimary"
-            android:contentDescription="@string/desc_toggle_currencies"
-            android:onClick="toggleEvent"
-            android:src="@drawable/ic_swap_vert"
-            app:layout_constraintBottom_toTopOf="@+id/guideline_display"
+            android:layout_marginHorizontal="@dimen/margin2x"
+            android:layout_marginTop="@dimen/margin1x"
+            android:ellipsize="start"
+            android:singleLine="true"
+            android:textDirection="ltr"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="13 + 0.99" />
+
+        <!-- currency rows ************************************************ -->
+
+        <LinearLayout
+            android:id="@+id/rowsContainer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/margin1x"
+            app:layout_constraintBottom_toTopOf="@+id/textFee"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/guideline_display"
-            app:tint="?attr/colorOnPrimary" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.5" />
 
         <!-- fee ********************************************************** -->
 
@@ -69,39 +73,26 @@
             android:gravity="center_vertical|end"
             android:textColor="@android:color/holo_red_light"
             android:textDirection="ltr"
-            app:layout_constraintBottom_toTopOf="@id/scrollViewTextTo"
-            app:layout_constraintEnd_toEndOf="@id/scrollViewTextTo"
-            tools:text="+ 2.2 %" />
+            app:layout_constraintBottom_toTopOf="@id/textInfoConversion"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="+ 0.5 %" />
 
         <!-- exchange rate info text ************************************** -->
-
-        <ImageView
-            android:id="@+id/iconHistorical"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:alpha=".5"
-            android:paddingTop="1dp"
-            android:src="@drawable/ic_history"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/textInfoDate"
-            app:layout_constraintEnd_toStartOf="@id/textInfoDate"
-            app:layout_constraintTop_toTopOf="@id/textInfoDate"
-            app:tint="?attr/colorError"
-            tools:ignore="ContentDescription" />
 
         <TextView
             android:id="@+id/textInfoConversion"
             style="@style/TextAppearance.Material3.TitleSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margin2x"
             android:alpha=".5"
             android:gravity="end"
+            android:singleLine="true"
             android:textColor="?android:attr/textColorTertiary"
-            android:layout_marginHorizontal="@dimen/margin2x"
+            android:textSize="12sp"
             app:layout_constraintBottom_toTopOf="@id/textInfoDate"
             app:layout_constraintEnd_toEndOf="parent"
-            android:textSize="12sp"
-            tools:text="1 EUR ≈ 11.15 SEK" />
+            tools:text="1 EUR ≈ 1.08 USD · 7.16 CNY · 174.14 JPY" />
 
         <TextView
             android:id="@+id/textInfoDate"
@@ -117,85 +108,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             tools:text="Rates as of 1/21/22 by Frankfurter.app" />
-
-        <!-- top main_display ********************************************* -->
-
-        <de.salomax.currencies.view.main.spinner.SearchableSpinner
-            android:id="@+id/spinnerFrom"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="true"
-            app:layout_constraintBottom_toBottomOf="@+id/scrollViewTextFrom"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/scrollViewTextFrom" />
-
-        <TextView
-            android:id="@+id/textCalculations"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="start"
-            android:paddingHorizontal="@dimen/margin2x"
-            android:singleLine="true"
-            android:textDirection="ltr"
-            app:layout_constraintBottom_toTopOf="@id/scrollViewTextFrom"
-            app:layout_constraintEnd_toEndOf="parent"
-            tools:text="13 + 0.99" />
-
-        <HorizontalScrollView
-            android:id="@+id/scrollViewTextFrom"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            app:layout_constraintBottom_toTopOf="@+id/guideline_display"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/spinnerFrom"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:id="@+id/textFrom"
-                style="@style/TextAppearance.Material3.TitleLarge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:lines="1"
-                android:longClickable="true"
-                android:padding="@dimen/margin2x"
-                android:textDirection="ltr"
-                tools:text="$ 13.99" />
-        </HorizontalScrollView>
-
-        <!-- bottom main_display ****************************************** -->
-
-        <de.salomax.currencies.view.main.spinner.SearchableSpinner
-            android:id="@+id/spinnerTo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:layout_constraintBottom_toBottomOf="@+id/scrollViewTextTo"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/scrollViewTextTo" />
-
-        <HorizontalScrollView
-            android:id="@+id/scrollViewTextTo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/spinnerTo"
-            app:layout_constraintTop_toTopOf="@+id/guideline_display">
-
-            <TextView
-                android:id="@+id/textTo"
-                style="@style/TextAppearance.Material3.TitleLarge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:lines="1"
-                android:longClickable="true"
-                android:padding="@dimen/margin2x"
-                android:textDirection="ltr"
-                tools:text="€ 383.99" />
-        </HorizontalScrollView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

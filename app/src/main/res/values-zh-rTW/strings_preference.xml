@@ -5,10 +5,6 @@
     <string name="category_settings">一般設定</string>
     <string name="fee_title">外匯手續費</string>
     <string name="fee_summary">根據您的信用卡合約，您的銀行可能會收取外匯手續費。這裡可以輸入，手續費會直接加上去，所以您會知道<i>實際</i>要付多少錢。</string>
-    <string name="previewConversion_title">匯率預覽</string>
-    <string name="previewConversion_summary">在選擇貨幣頁面顯示目前匯率</string>
-    <string name="extendedKeypad_title">額外按鍵</string>
-    <string name="extendedKeypad_summary">增加兩個額外按鈕：<b>00</b>&nbsp;和&nbsp;<b>000</b>。</string>
     <string name="category_appearance">應用程式外觀</string>
     <string name="system_default">系統預設值</string>
     <string name="theme_title">風格</string>
@@ -49,10 +45,6 @@
     <string name="language_zh_TW">正體中文</string>
     <!-- api -->
     <string name="category_api">匯率</string>
-    <string name="api_title">資料來源</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates API 金鑰</string>
-    <string name="api_open_exchangerates_api_key_message">要使用這個來源，您必須建立您的個人 API 金鑰。\n\n請移駕到 https://openexchangerates.org/signup/free 建立免費帳號以取得個人金鑰。\n最後，在儀表版建立一個新 App ID 然後在這邊輸入：</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>需要 API 金鑰</i></string>
     <string name="api_about_title">關於 %s</string>
     <string name="api_refreshPeriod_title">更新週期</string>
     <!-- about -->

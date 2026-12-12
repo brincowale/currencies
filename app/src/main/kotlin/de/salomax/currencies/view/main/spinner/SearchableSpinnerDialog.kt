@@ -15,12 +15,10 @@ import androidx.recyclerview.widget.RecyclerView
 import de.salomax.currencies.R
 import de.salomax.currencies.model.Rate
 import de.salomax.currencies.viewmodel.main.MainViewModel
-import de.salomax.currencies.viewmodel.preference.PreferenceViewModel
 
 class SearchableSpinnerDialog(context: Context) : AppCompatDialogFragment(), SearchView.OnQueryTextListener {
 
     private lateinit var mainViewModel: MainViewModel
-    private lateinit var prefViewModel: PreferenceViewModel
 
     private var filterStarredButton: ImageButton? = null
     private var searchView: SearchView? = null
@@ -30,18 +28,10 @@ class SearchableSpinnerDialog(context: Context) : AppCompatDialogFragment(), Sea
 
     private var adapter: SearchableSpinnerDialogAdapter = SearchableSpinnerDialogAdapter(context)
 
-    fun setCurrentRate(currentRate: Rate) {
-        adapter.setCurrentRate(currentRate)
-    }
-    fun setCurrentSum(currentSum: Double) {
-        adapter.setCurrentSum(currentSum)
-    }
-
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val view = View.inflate(context, R.layout.searchable_spinner_dialog, null)
 
         this.mainViewModel = ViewModelProvider(this, MainViewModel.Factory(requireActivity().application, true))[MainViewModel::class.java]
-        this.prefViewModel = ViewModelProvider(this)[PreferenceViewModel::class.java]
 
         // listView
         listView = view.findViewById(R.id.listView)
@@ -82,10 +72,6 @@ class SearchableSpinnerDialog(context: Context) : AppCompatDialogFragment(), Sea
         // stars
         mainViewModel.getStarredCurrencies().observe(this) {
             adapter.setStars(it)
-        }
-        //  conversion preview
-        prefViewModel.isPreviewConversionEnabled().observe(this) {
-            adapter.setPreviewConversionEnabled(it)
         }
 
         // build dialog

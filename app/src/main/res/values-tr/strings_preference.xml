@@ -5,10 +5,6 @@
     <string name="category_settings">General Ayala</string>
     <string name="fee_title">Döviz işlem ücreti</string>
     <string name="fee_summary">Bankan, kredi kartı sözleşmene bağlı olarak tüm döviz işlemlerinden bir işlem ücreti alabilir. Bu ücreti buraya girebilirsin. Bu miktar hesaplamaya eklenecek, böylece <i>tam olarak</i> ne kadar ödeme yapacağını öğrenebilirsin.</string>
-    <string name="previewConversion_title">Kur oranı önizlemesi</string>
-    <string name="previewConversion_summary">Para birimi seçme ekranında mevcut kur oranlarını göster.</string>
-    <string name="extendedKeypad_title">Genişletilmiş Tuş Takımı</string>
-    <string name="extendedKeypad_summary">İki ekstra tuş ekler: <b>00</b>&nbsp;ve&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Görünüm</string>
     <string name="system_default">Sistem varsayılanı</string>
     <string name="theme_title">Tema</string>
@@ -48,10 +44,6 @@
     <string name="language_zh_TW">Çince (Geleneksel)</string>
     <!-- api -->
     <string name="category_api">Döviz kurları</string>
-    <string name="api_title">Veri sağlayıcısı</string>
-    <string name="api_open_exchangerates_api_key_title">Open Exchangerates API Anahtarı</string>
-    <string name="api_open_exchangerates_api_key_message">Bu kaynağı kullanmak için kişisel API anahtarınızı oluşturmanız gerekmektedir.\n\nBunu yapmak için https://openexchangerates.org/signup/free adresine gidin ve ücretsiz bir hesap oluşturun.\nSon olarak, denetim panelinizde yeni bir uygulama kimliği oluşturun ve buraya girin:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>API anahtarı gerekli</i></string>
     <string name="api_about_title">%s hakkında</string>
     <string name="api_refreshPeriod_title">Güncelleme sıklığı</string>
     <!-- about -->

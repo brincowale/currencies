@@ -5,10 +5,6 @@
     <string name="category_settings">Opće postavke</string>
     <string name="fee_title">Mjenjačka provizija</string>
     <string name="fee_summary">Vaša banka može naplaćivati mjenjačku proviziju na sve transakcije u stranim valutama. Ovdje možete postaviti iznos provizije. Ta će se vrijednost nadodati preračunatom iznosu i tako vam prikazati koliko ćete <i>zaista</i> platiti.</string>
-    <string name="previewConversion_title">Pretpregled konverzije</string>
-    <string name="previewConversion_summary">Prikazuje tečaj konverzije za svaku valutu u izborniku valuta.</string>
-    <string name="extendedKeypad_title">Proširena tipkovnica</string>
-    <string name="extendedKeypad_summary">Prikazuje dva dodatna gumba: <b>00</b>&nbsp;i&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Izgled</string>
     <string name="system_default">Zadano od sustava</string>
     <string name="theme_title">Tema</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">kineski (tradicionalni)</string>
     <!-- api -->
     <string name="category_api">Tečajne liste</string>
-    <string name="api_title">Pružatelj podataka</string>
-    <string name="api_open_exchangerates_api_key_title">API ključ Open Exchangerates</string>
-    <string name="api_open_exchangerates_api_key_message">Za uporabu ovog izvora morate zatražiti svoj osobni API ključ.\n\nDa biste to učinili posjetite https://openexchangerates.org/signup/free i izradite besplatan račun.\nNakon toga stvorite novi App ID unutar svoje Upravljačke ploče (Dashboard) i ovdje ga upišite:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>Potreban API ključ</i></string>
     <string name="api_about_title">O aplikaciji %s</string>
     <string name="api_refreshPeriod_title">Vrijeme osvježavanja</string>
     <!-- about -->

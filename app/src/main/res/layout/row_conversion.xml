@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal">
+
+    <de.salomax.currencies.view.main.spinner.SearchableSpinner
+        android:id="@+id/spinnerConversion"
+        android:layout_width="@dimen/currency_spinner_width"
+        android:layout_height="wrap_content" />
+
+    <HorizontalScrollView
+        android:id="@+id/scrollConversion"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <TextView
+            android:id="@+id/textConversion"
+            style="@style/TextAppearance.Material3.TitleMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:longClickable="true"
+            android:paddingHorizontal="@dimen/margin2x"
+            android:paddingVertical="@dimen/margin1x"
+            android:singleLine="true"
+            android:textDirection="ltr"
+            tools:text="€ 383.99" />
+    </HorizontalScrollView>
+
+</LinearLayout>

@@ -5,10 +5,6 @@
     <string name="category_settings">Obecná nastavení</string>
     <string name="fee_title">Neznámý poplatek za převod</string>
     <string name="fee_summary">V závislosti na smlouvě o kreditní kartě si může vaše banka účtovat poplatek za všechny devizové transakce. Zde můžete zadat tento poplatek. Bude připočten k výpočtu, abyste věděli, kolik <i>skutečně</i> zaplatíte.</string>
-    <string name="previewConversion_title">Náhled převodu</string>
-    <string name="previewConversion_summary">Zobrazí aktuální převod u každého kurzu ve výběru měny.</string>
-    <string name="extendedKeypad_title">Rozšířený číselník</string>
-    <string name="extendedKeypad_summary">Přidat dvě dodatečná tlačítka: <b>00</b>&nbsp;a&nbsp;<b>000</b>.</string>
     <string name="category_appearance">Vzhled</string>
     <string name="system_default">Výchozí nastavení systému</string>
     <string name="theme_title">Design</string>
@@ -52,10 +48,6 @@
     <string name="language_zh_TW">Čínština (tradiční)</string>
     <!-- api -->
     <string name="category_api">Směnné kurzy</string>
-    <string name="api_title">Poskytovatel dat</string>
-    <string name="api_open_exchangerates_api_key_title">Klíč API Open Exchangerates</string>
-    <string name="api_open_exchangerates_api_key_message">Pro použití tohoto zdroje si musíte vytvořit vlastní klíč API.\n\nPro jeho vytvoření přejděte na stránku https://openexchangerates.org/signup/free a vytvořte si zde bezplatný účet.\nPoté si jednoduše vygenerujte nové ID aplikace na vaší nástěnce a zadejte jej sem:</string>
-    <string name="api_open_exchangerates_api_key_missing"><i>Vyžadován klíč API</i></string>
     <string name="api_about_title">O %s</string>
     <string name="api_refreshPeriod_title">Doba obnovení</string>
     <!-- about -->
