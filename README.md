@@ -40,8 +40,8 @@ a handy companion e.g. on vacations.
     instantly.
   - The selected currencies and the active input row are persisted.
 - **Calculator** included, useful e.g. for splitting a restaurant bill.
-- **Foreign transaction fee** support, default **0.5%**.
-- Material 3 design with light, dark, and OLED black themes.
+- **Foreign transaction fee** support, enabled by default at **0.5%**.
+- Material 3 design with light, dark, and OLED black themes (OLED black enabled by default).
 - Ad-free and doesn't track the user.
 
 ## Screenshots

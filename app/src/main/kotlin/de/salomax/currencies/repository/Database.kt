@@ -238,7 +238,7 @@ class Database(context: Context) {
     }
 
     fun isPureBlackEnabled(): Boolean {
-        return prefs.getBoolean(keyPureBlackEnabled, false)
+        return prefs.getBoolean(keyPureBlackEnabled, true)
     }
 
     /* fee */
@@ -250,7 +250,7 @@ class Database(context: Context) {
     }
 
     fun isFeeEnabled(): LiveData<Boolean> {
-        return SharedPreferenceBooleanLiveData(prefs, keyFeeEnabled, false)
+        return SharedPreferenceBooleanLiveData(prefs, keyFeeEnabled, true)
     }
 
     fun setFee(fee: Float) {

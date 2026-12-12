@@ -64,7 +64,7 @@ public class EditTextSwitchPreference extends EditTextPreference {
     }
 
     private boolean isChecked() {
-        return getPersistedBoolean(false);
+        return getPersistedBoolean(true);
     }
 
     private void setEditTextEnabled(boolean enabled) {
