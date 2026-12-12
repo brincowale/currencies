@@ -44,6 +44,13 @@ a handy companion e.g. on vacations.
 - Material 3 design with light, dark, and OLED black themes.
 - Ad-free and doesn't track the user.
 
+## Screenshots
+
+<div align="center">
+   <img src="art/screenshots/fork_landing.png" width="45%" alt="Four currencies with live conversions">
+   <img src="art/screenshots/fork_picker.png" width="45%" alt="Searchable currency picker">
+</div>
+
 ### Removed from this fork
 
 - Timeline / exchange-rate chart
