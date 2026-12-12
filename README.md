@@ -47,8 +47,10 @@ a handy companion e.g. on vacations.
 ## Screenshots
 
 <div align="center">
-   <img src="art/screenshots/fork_landing.png" width="45%" alt="Four currencies with live conversions">
-   <img src="art/screenshots/fork_picker.png" width="45%" alt="Searchable currency picker">
+   <img src="art/screenshots/fork_landing_v2.png" width="45%" alt="Four currencies with live conversions">
+   <img src="art/screenshots/fork_picker_v2.png" width="45%" alt="Searchable currency picker">
+   <br>
+   <img src="art/screenshots/fork_settings.png" width="45%" alt="OLED black and 0.5% fee enabled by default">
 </div>
 
 ### Removed from this fork
